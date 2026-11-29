@@ -1,0 +1,37 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.python-version
+
+# ---- Jupyter ----
+.ipynb_checkpoints/
+
+# ---- IDE / OS ----
+.vscode/
+.idea/
+.DS_Store
+*.swp
+
+# ---- 环境变量与本地密钥 ----
+.env
+.env.local
+
+# ---- 数据临时文件（3000 条左右的清洗后面板表随仓库提交；仅忽略过大的原始抓取中间文件）----
+data/raw/*.zip
+data/raw/*.tar.gz
+data/raw/*.jsonl.tmp
+*.log
+
+# ---- Docker 卷（不入库）----
+docker-data/
+
+# ---- Streamlit ----
+.streamlit/secrets.toml
