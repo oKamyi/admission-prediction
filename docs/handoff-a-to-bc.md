@@ -142,7 +142,7 @@ python -m src.storage.export
 
 ## 7. 待办（A 侧）
 
-- [ ] 将 VM 上的 `panel_clean.csv` / `panel_from_mongo.csv` / `.parquet` 回传仓库 `data/processed/`，随版本管理供 B、C 读取；
-- [ ] 依据本次实跑口径回填 `data-dictionary.md` 的字段单位、类型与缺失处理细节；
-- [ ] `README.md` 正文由早期 Docker 方案勘正为当前 VM 二进制部署步骤；
+- [ ] 将 VM 上的 `panel_clean.csv` / `panel_from_mongo.csv` / `.parquet`（及 `panel_raw.csv`、`admission-raw.jsonl` 备查）回传仓库 `data/` 对应目录，随版本管理供 B、C 读取；**需在 VM 内导出后拷回 Mac/仓库，Mac 本地无数据与运行环境**。
+- [x] 依据本次实跑口径回填 `data-dictionary.md` 的字段单位、类型与缺失处理细节（2026-12-02）；
+- [x] `README.md` 正文由早期 Docker 方案勘正为当前 VM 二进制部署步骤（2026-12-02）；
 - [ ] `dev` 分支对齐 `main`；确认协作者邀请状态。
