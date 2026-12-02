@@ -30,6 +30,10 @@ data/raw/*.tar.gz
 data/raw/*.jsonl.tmp
 *.log
 
+# ---- 本地安装包（Kafka/MongoDB 二进制，不入库）----
+deploy/packages/*.tgz
+deploy/packages/*.zip
+
 # ---- Docker 卷（不入库）----
 docker-data/
 

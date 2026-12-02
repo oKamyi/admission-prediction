@@ -1,6 +1,6 @@
 # SDM371 大数据期末项目 · Python 依赖清单
 # 统一版本，不私自引入不一致版本；新增依赖先在群内同步，由 A 归口更新本文件。
-# Python 建议 3.10 / 3.11
+# Python 建议 3.12（Ubuntu 24.04 自带）
 
 # --- 数据采集与消息队列（A）---
 kafka-python==2.0.2          # Kafka 生产者/消费者；如改用 confluent-kafka 需先确认 librdkafka 环境
@@ -10,6 +10,7 @@ python-dotenv==1.0.1         # 读取本地 .env 配置
 # --- 数据处理 ---
 pandas==2.2.2
 numpy==1.26.4
+pyarrow==17.0.0             # Parquet 导出（storage/export.py）
 
 # --- Spark 分析（B）---
 pyspark==3.5.2
