@@ -54,10 +54,10 @@ Hadoop HDFS、NoSQL 数据库、Hive、数据可视化工具、Spark、Kafka 等
 
 ## 三、运行环境规范
 
-所有成员务必统一并规范各自运行环境：依赖版本与服务组件以仓库内 `requirements.txt` 和 `docker-compose.yml` 为准，提交代码前先在本地确认可运行，避免出现「我这能跑、你那报错」。
+所有成员务必统一并规范各自运行环境：依赖版本以仓库内 `requirements.txt` 为准，服务部署方式以 `deploy/README.md` 为准，提交代码前先在对应环境确认可运行，避免出现「我这能跑、你那报错」。
 
 - Python 虚拟环境与第三方库版本跟随仓库依赖文件，不私自引入不一致版本；
-- Kafka、MongoDB 等服务通过仓库提供的 Compose 文件单机拉起，不需要独立服务器或 GPU；
+- Kafka、MongoDB 在 Ubuntu 虚拟机内以家目录二进制方式单机部署（见 `deploy/README.md`），不需要独立服务器或 GPU；
 - 遇到环境问题先在群内同步，解决方案补充回仓库文档，保证三人环境一致。
 
 ## 四、项目流程（含每步负责人）
@@ -100,7 +100,8 @@ admission-prediction/
 ├── docs/
 │   ├── data-dictionary.md  # A：字段字典
 │   └── report/             # 三人素材，C 统稿
-├── docker-compose.yml       # A：服务组件编排
+├── deploy/                  # A：VM 内 Kafka / MongoDB 二进制部署脚本与说明
+├── docker-compose.yml       # 早期 Docker 方案遗留，当前以 deploy/ 为准
 ├── requirements.txt         # A 归口维护，C 提交依赖
 └── README.md               # A：仓库说明与运行步骤
 ```
@@ -115,7 +116,7 @@ admission-prediction/
 | `src/modeling/` | 模型训练、评估、特征重要性与 Streamlit 交互平台代码 | C |
 | `docs/data-dictionary.md` | 字段含义、来源、口径与缺失填补说明 | A |
 | `docs/report/` | 报告各章节素材与 PPT 草稿 | 三人，C 统稿 |
-| `docker-compose.yml` | Kafka、MongoDB 等单机服务编排 | A |
+| `deploy/` | VM 内 Kafka / MongoDB 二进制部署脚本、启停说明与安装包占位 | A |
 | `requirements.txt` | Python 依赖与版本清单；C 提交新增依赖，A 归口入库维护 | A 维护 · C 提交 |
 | `README.md` | 项目简介、运行步骤、目录说明与仓库规范 | A |
 | 仓库整体维护 | 目录结构、分支与合并规范、环境文件归口管理，保证三人代码可顺畅调取 | A |
