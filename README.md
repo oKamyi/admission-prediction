@@ -27,54 +27,65 @@ admission-prediction/
 │   ├── project-plan.md       # 课程要求与小组方案、分工、仓库约定（合并存档）
 │   ├── data-dictionary.md   # 字段含义、来源、口径与缺失填补说明（A）
 │   └── report/              # 报告各章节素材与 PPT 草稿（三人，C 统稿）
-├── docker-compose.yml       # Kafka、MongoDB 单机服务编排（A）
+├── deploy/                  # VM 内 Kafka / MongoDB 二进制部署脚本与说明（A）
+├── docker-compose.yml       # 早期 Docker 方案遗留，当前部署以 deploy/ 为准
 ├── requirements.txt         # Python 依赖与版本清单（A 归口维护，C 提交新增）
 └── README.md                # 仓库说明与运行步骤
 ```
 
 ## 3. 环境与快速开始
 
-### 3.1 前置要求
+### 3.1 环境部署位置（重要）
 
-- Python 3.10 / 3.11
-- Docker Desktop（用于拉起 Kafka、MongoDB）
-- JDK 11+（Spark 运行需要；本机已装 Docker 即可先跑存储与采集环节）
+- 重型服务（Hadoop、Spark）部署在 **Windows 台式机**；Kafka、MongoDB 与 Python 消费清洗脚本运行在 **Ubuntu 24.04.5 虚拟机（VirtualBox，NAT）**，均为家目录 `~/bigdata` 二进制部署，不占用 `/opt`。
+- 仓库代码可在 Mac / Windows 上编辑；**采集—清洗—入库—导出链路需在虚拟机内运行**，不在 Mac 上部署 Kafka / MongoDB / Spark。
+- 虚拟机内使用项目虚拟环境 `~/admission-prediction/.venv`，所有 Python 脚本先激活该环境再运行。
 
-### 3.2 步骤
+### 3.2 启动服务（VM 仓库根目录）
 
 ```bash
-# 1. 进入仓库目录
-cd "final project"
-
-# 2. 创建并激活虚拟环境
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-
-# 3. 安装依赖
-pip install -r requirements.txt
-
-# 4. 拉起 Kafka 与 MongoDB
-docker compose up -d
-
-# 5. 确认服务状态
-docker compose ps
-# Kafka 宿主端口 9094；MongoDB 端口 27017
+bash deploy/start-kafka.sh     # Kafka 3.7.1（KRaft，堆 512M）
+bash deploy/start-mongo.sh     # MongoDB 7.0.14（缓存 0.5G）
+bash deploy/stop-all.sh        # 停止全部
 ```
 
-### 3.3 服务连接约定
+### 3.3 A 模块链路复现（VM 内，`.venv` 已激活）
 
-| 服务 | 容器内地址 | 宿主机地址 |
+```bash
+cd ~/admission-prediction
+source .venv/bin/activate
+
+python -m src.collection.generate_panel_data   # 1. 生成原始面板 -> data/raw/panel_raw.csv
+python -m src.collection.csv_to_jsonl          # 2. CSV -> JSONL -> data/raw/admission-raw.jsonl
+
+# 3. Kafka 命令行生产者投递（Java 客户端，批量稳定；纯 Python 生产者在 VM 下不稳定）
+~/bigdata/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:9092 --topic admission-raw \
+  < data/raw/admission-raw.jsonl
+
+python -m src.collection.clean_preprocess      # 4. 消费清洗 -> data/processed/panel_clean.csv
+python -m src.storage.ingest                   # 5. upsert 入库 MongoDB
+python -m src.storage.crud_demo                # 6. 增删改查演示（演示记录自动清除）
+python -m src.storage.export                    # 7. 导出 CSV / Parquet
+```
+
+> 调试时清洗端可绕开 Kafka 直读 CSV：`python -m src.collection.clean_preprocess --source file`。
+> 完整部署说明见 [`deploy/README.md`](./deploy/README.md)；链路统计与下游对接见 [`docs/handoff-a-to-bc.md`](./docs/handoff-a-to-bc.md)。
+
+### 3.4 服务连接约定（VM 单机）
+
+| 服务 | 地址 | 主题 / 库 / 集合 |
 | --- | --- | --- |
-| Kafka | `kafka:9092` | `localhost:9094` |
-| MongoDB | `mongodb:27017` | `localhost:27017`，初始库 `admission` |
+| Kafka 3.7.1（KRaft） | `localhost:9092` | 主题 `admission-raw` |
+| MongoDB 7.0.14 | `127.0.0.1:27017` | 库 `admission`，集合 `panel_records` |
 
 ## 4. 分工
 
-| 成员 | 角色 / 主线 | 主要职责 |
+| 成员（GitHub） | 角色 / 主线 | 主要职责 |
 | --- | --- | --- |
-| jiner | 数据工程师 | Kafka 采集与分发、清洗预处理、MongoDB 入库与增删改查、数据字典、仓库归口维护 |
-| qingyang | 分析工程师 | Spark 统计与相关性、PCA 降维、入模特征清单、模型独立验证 |
-| xinlan | 建模与平台工程师 | 模型训练调参与评估、特征重要性、Streamlit 交互平台、全流程联调、报告 / PPT 统稿 |
+| `jiner`（A） | 数据工程师 | Kafka 采集与分发、清洗预处理、MongoDB 入库与增删改查、数据字典、仓库归口维护 |
+| `qingyang`（B） | 分析工程师 | Spark 统计与相关性、PCA 降维、入模特征清单、模型独立验证 |
+| `xinlan`（C） | 建模与平台工程师 | 模型训练调参与评估、特征重要性、Streamlit 交互平台、全流程联调、报告 / PPT 统稿 |
 
 ## 5. 分支与提交约定
 
