@@ -43,7 +43,8 @@ def load_from_kafka() -> pd.DataFrame:
         bootstrap_servers=config.KAFKA_BOOTSTRAP_SERVERS,
         value_deserializer=lambda v: json.loads(v.decode("utf-8")),
         auto_offset_reset="earliest",
-        consumer_timeout_ms=3000,
+        consumer_timeout_ms=10000,
+        request_timeout_ms=20000,
     )
     records = [msg.value for msg in consumer]
     consumer.close()

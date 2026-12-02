@@ -35,12 +35,22 @@ def main() -> None:
         value_serializer=lambda v: json.dumps(v, ensure_ascii=False).encode("utf-8"),
         acks="1",
         retries=3,
+        request_timeout_ms=20000,
+        retry_backoff_ms=500,
+        metadata_max_age_ms=30000,
     )
 
+    futures = []
     sent = 0
     for _, row in df.iterrows():
-        producer.send(config.KAFKA_TOPIC_RAW, value=to_record(row))
+        futures.append(producer.send(config.KAFKA_TOPIC_RAW, value=to_record(row)))
         sent += 1
+        if sent % 500 == 0:
+            print(f"  ...已提交 {sent} 条")
+
+    # 逐条等待发送结果，失败立即抛错，避免 flush 静默卡住
+    for future in futures:
+        future.get(timeout=20)
 
     producer.flush()
     producer.close()

@@ -3,7 +3,7 @@
 # Python 建议 3.12（Ubuntu 24.04 自带）
 
 # --- 数据采集与消息队列（A）---
-kafka-python==2.0.2          # Kafka 生产者/消费者；如改用 confluent-kafka 需先确认 librdkafka 环境
+kafka-python-ng==2.2.3       # kafka-python 社区维护 fork，支持 Python 3.12；导入名仍为 kafka（旧 kafka-python 2.x 在 3.12 缺 six.moves 且生产者超时）
 pymongo==4.8.0               # MongoDB 驱动
 python-dotenv==1.0.1         # 读取本地 .env 配置
 
