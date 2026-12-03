@@ -10,8 +10,12 @@
 
 | 文件 | 行数 | 内容 |
 |---|---|---|
-| `admission_real.csv` | 59 | 院校级真实录取记录：学校、省份、年份、科类、最低分、最低位次、来源链接 |
+| `admission_real.csv` | 70 | 官方真实录取记录（59 条 A 锚点 + 11 条本次补采），口径一致、可点到链接 |
+| `admission_real_secondary.csv` | 15 | 近似 / 待核值：深大 2020（第三方转载，原文标约数）、广大 2021（官网图片，但与同站报考指南冲突） |
 | `province_baseline_real.csv` | 10 | 2024 年 10 省省级基线：批次线、`batch_line_scope`（该线到底是哪条线）、考生规模、来源链接 |
+| `COVERAGE.md` | — | 三校 × 2019–2024 × 10 省的覆盖矩阵与逐条缺口原因 |
+
+> 主表与附表**不要混用**：主表可直接当标签，附表只能做交叉核对或敏感性分析。
 
 ## 覆盖范围
 
@@ -40,7 +44,9 @@
 ## 重跑
 
 ```bash
-python data/real/build_real_dataset.py
+python data/real/build_real_dataset.py    # 导出 A 登记的 59 条锚点 + 10 省基线
+python data/real/collect_more_real.py     # 现抓 2019–2023 补采，覆盖写入上面两个 CSV
 ```
 
-脚本会同时与 `data/processed/panel_clean.csv` 逐条比对，输出「全部一致」或差异清单。
+`build_real_dataset.py` 会与 `data/processed/panel_clean.csv` 逐条比对，输出「全部一致」或差异清单；
+`collect_more_real.py` 直接访问院校官网，需要联网，每行自带 `source_url` 可回查。
