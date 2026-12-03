@@ -2,6 +2,8 @@
 
 > 负责人：A。本文档说明 A 模块已交付的代码、数据集、服务接口与已知注意事项，方便 B（Spark 分析 / PCA / 验证）和 C（建模 / 平台 / 统稿）直接接手。
 > 数据字典见 [`data-dictionary.md`](./data-dictionary.md)；部署与复现步骤见 [`../deploy/README.md`](../deploy/README.md)。
+>
+> **开工状态（2026-12-03）**：A 模块链路已跑通并定稿，数据集已随仓库提交；`main` 与 `dev` 已对齐，B、C 可直接基于 `data/processed` 开工。请从 `main` 拉自己的 `feature-成员-模块` 分支开发，完成后提 PR 由 A 统一合并，不要直接往 `main` 推送。
 
 ## 1. 当前状态
 
@@ -39,12 +41,12 @@ A 模块链路已在 VM 内跑通并验证：
 | `src/storage/export.py` | 从 MongoDB 导出 CSV / Parquet |
 | `src/collection/kafka_producer.py` | Python 生产者参考实现（见 §5 已知问题，实际投递走命令行） |
 
-### 2.2 数据集（VM 路径，回传后同步到仓库 `data/`）
+### 2.2 数据集（已同步到仓库 `data/`）
 
 | 文件 | 内容 | 给谁用 |
 | --- | --- | --- |
-| `data/raw/panel_raw.csv` | 原始面板（含脏数据） | 留存备查 |
-| `data/raw/admission-raw.jsonl` | 逐条 JSON，Kafka 投递用 | 留存备查 |
+| `data/raw/panel_raw.csv` | 原始面板（含脏数据，3030 行） | 留存备查 |
+| `data/raw/admission-raw.jsonl` | 逐条 JSON，Kafka 投递用（3030 条） | 留存备查 |
 | `data/processed/panel_clean.csv` | 清洗后面板表（2925 行） | B、C 离线读取首选 |
 | `data/processed/panel_from_mongo.csv` | 从 MongoDB 导出的面板表（2925 行） | B、C 核对库内数据 |
 | `data/processed/panel_from_mongo.parquet` | 同上 Parquet 版本 | Spark / 平台读取 |
@@ -93,6 +95,17 @@ A 模块链路已在 VM 内跑通并验证：
 
 ### 4.1 给 B（分析 / PCA / 验证）
 
+**上手清单：**
+
+1. 拉最新代码：`git pull origin main`，建议从 `main` 建自己的 `feature-b-spark-pca` 分支开发，完成后提 PR 给 A 合并，不要直接推 `main`。
+2. 离线读 `data/processed/panel_clean.csv`（2925 行）；Spark 场景可直接用 `panel_from_mongo.parquet`。
+3. 先做描述统计与分组对比（按 `category`、`province`、`year`），目标变量为 `min_rank`。
+4. 类别编码 `province`、`category`；数值特征标准化；相关性筛选；PCA 降维并输出方差解释；最后形成入模特征清单交 C。
+5. 字段口径、缺失与填补标记见 `data-dictionary.md`；依赖版本以 `requirements.txt` 为准，`pyspark` 落地时按需安装并核对版本。
+6. 外部验证校按 `school_id` 留出若干所（不参与训练）作为泛化验证集，留出比例与 C 商定。
+
+**对接提醒：**
+
 - 目标变量：`min_rank`；建议先做描述统计与分组对比（按 `category`、`province`、`year`）。
 - 面板为「学校 × 省份 × 年份」，做时间趋势或跨校对比时注意同一 `school_id` 的跨年份关联。
 - 外部验证校划分：当前院校为占位编号，可按 `school_id` 留出若干所学校（不参与训练）作为泛化验证集，具体留出比例由 B、C 商定。
@@ -109,9 +122,9 @@ A 模块链路已在 VM 内跑通并验证：
 1. **数据为课程演示用仿真数据**：院校为编号占位，不对应真实个体；考生数、批次线、预算、师资 / 规模按公开统计量级设基准，指标间保留合理相关关系后叠加随机扰动。报告与展示中需写明这一假设及局限。
 2. **Kafka 投递方式**：VM 环境下纯 Python 生产者批量投递不稳定（发送超时），实际投递由 Kafka 自带命令行生产者（Java 客户端）完成；Python 侧保留数据生成、JSONL 序列化、消费与清洗逻辑。`kafka_producer.py` 作为 Python 生产者参考实现留存。
 3. **数值类型**：`min_rank` / `min_score` 入库为浮点，下游入模前转整型；`plan_count` 已为整型，`plan_count_imputed` 为布尔值。
-4. **环境约束**：VM 内存可用约 4.1 GB、磁盘剩余约 7.9 GB；Kafka 堆内存 512 MB，MongoDB 缓存 0.5 GB，避免再叠加重型服务。
+4. **环境约束**：VM 内存可用约 4.1 GB、磁盘剩余约 6.3 GB；Kafka 堆内存 512 MB，MongoDB 缓存 0.5 GB，避免再叠加重型服务。
 5. **B / C 依赖尚未安装**：A 模块依赖（pandas、numpy、pyarrow、pymongo、python-dotenv、kafka-python-ng）已在 VM 虚拟环境装好；`pyspark`、`scikit-learn`、`xgboost`、`matplotlib`、`seaborn`、`streamlit`、`PyYAML` 待对应成员落地时安装，版本以 `requirements.txt` 为准。
-6. **遗留文件**：仓库根目录 `docker-compose.yml` 为早期 Docker 方案遗留，当前实际部署以 VM 二进制方式为准（见 `deploy/README.md`）；`dev` 分支暂未对齐 `main`。
+6. **遗留文件**：仓库根目录 `docker-compose.yml` 为早期 Docker 方案遗留，当前实际部署以 VM 二进制方式为准（见 `deploy/README.md`）；`dev` 分支已对齐 `main`。
 
 ## 6. 在 VM 复现整条 A 链路
 
@@ -142,7 +155,7 @@ python -m src.storage.export
 
 ## 7. 待办（A 侧）
 
-- [ ] 将 VM 上的 `panel_clean.csv` / `panel_from_mongo.csv` / `.parquet`（及 `panel_raw.csv`、`admission-raw.jsonl` 备查）回传仓库 `data/` 对应目录，随版本管理供 B、C 读取；**需在 VM 内导出后拷回 Mac/仓库，Mac 本地无数据与运行环境**。
+- [x] 数据集已回传仓库 `data/` 对应目录，随版本管理供 B、C 读取（2026-12-03：原始 3030 条 / 清洗后 2925 行）；
 - [x] 依据本次实跑口径回填 `data-dictionary.md` 的字段单位、类型与缺失处理细节（2026-12-02）；
 - [x] `README.md` 正文由早期 Docker 方案勘正为当前 VM 二进制部署步骤（2026-12-02）；
-- [ ] `dev` 分支对齐 `main`；确认协作者邀请状态。
+- [x] `dev` 分支对齐 `main`；协作者 B `bluestar0311`、C `xinlanzi` 已具备 write 权限（2026-12-03）。
