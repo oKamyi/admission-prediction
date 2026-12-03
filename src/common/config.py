@@ -30,7 +30,7 @@ MONGO_DB = os.getenv("MONGO_DB", "admission")
 MONGO_COLLECTION = os.getenv("MONGO_COLLECTION", "panel_records")
 
 # 数据规模
-YEARS = [int(y) for y in os.getenv("YEARS", "2019,2020,2021,2022,2023,2024,2025").split(",")]
+YEARS = [int(y) for y in os.getenv("YEARS", "2019,2020,2021,2022,2023,2024,2025,2026").split(",")]
 NUM_SCHOOLS = int(os.getenv("NUM_SCHOOLS", "50"))
 NUM_PROVINCES = int(os.getenv("NUM_PROVINCES", "10"))
 RANDOM_SEED = int(os.getenv("RANDOM_SEED", "42"))
