@@ -91,6 +91,27 @@ A 模块链路已在 VM 内跑通并验证：
 - **留给 B**：类别变量编码（`province`、`category`）、数值特征标准化、相关性筛选、PCA 降维、入模特征清单。
 - **C 注意**：`min_rank`、`min_score` 在库内是浮点，建模前请规整为整型；`min_score` 仅作展示，不作特征。
 
+### 3.4 下游本地环境搭建（B、C）
+
+- **不需要接入 A 的虚拟机**：B、C 在自己电脑上开发即可，不用启动 Kafka / MongoDB，也不要尝试连 A 的 VM；默认读仓库 `data/processed/` 下的离线 CSV / Parquet。只有需要核对库内原始记录时，才参考 §3.2 的直连方式。
+- **Python 环境**：建议 Python 3.12，各自建虚拟环境后安装统一依赖：
+
+```bash
+python -m venv .venv
+# macOS / Linux: source .venv/bin/activate    Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+- **分工依赖**（版本以 `requirements.txt` 为准）：
+
+| 角色 | 关键依赖 | 备注 |
+| --- | --- | --- |
+| 通用 | `pandas`、`numpy`、`pyarrow`、`PyYAML` | 读 CSV / Parquet、基础处理 |
+| B | `pyspark==3.5.2`、`matplotlib`、`seaborn` | 本机还需装 JDK 11 或 17 才能跑 pyspark |
+| C | `scikit-learn==1.5.1`、`xgboost==2.1.0`、`matplotlib`、`seaborn`、`streamlit==1.37.0` | 建模、评估、交互页面 |
+
+- 新增或调整依赖先在群内同步，由 A 归口更新 `requirements.txt`，不要私自装不一致版本。
+
 ## 4. 给下游的对接要点
 
 ### 4.1 给 B（分析 / PCA / 验证）
