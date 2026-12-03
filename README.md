@@ -83,9 +83,9 @@ python -m src.storage.export                    # 7. 导出 CSV / Parquet
 
 | 成员（GitHub） | 角色 / 主线 | 主要职责 |
 | --- | --- | --- |
-| `jiner`（A） | 数据工程师 | Kafka 采集与分发、清洗预处理、MongoDB 入库与增删改查、数据字典、仓库归口维护 |
-| `qingyang`（B） | 分析工程师 | Spark 统计与相关性、PCA 降维、入模特征清单、模型独立验证 |
-| `xinlan`（C） | 建模与平台工程师 | 模型训练调参与评估、特征重要性、Streamlit 交互平台、全流程联调、报告 / PPT 统稿 |
+| `oKamyi`（A） | 数据工程师 | Kafka 采集与分发、清洗预处理、MongoDB 入库与增删改查、数据字典、仓库归口维护 |
+| `bluestar0311`（B） | 分析工程师 | Spark 统计与相关性、PCA 降维、入模特征清单、模型独立验证 |
+| `xinlanzi`（C） | 建模与平台工程师 | 模型训练调参与评估、特征重要性、Streamlit 交互平台、全流程联调、报告 / PPT 统稿 |
 
 ## 5. 分支与提交约定
 
