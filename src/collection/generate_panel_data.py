@@ -3,7 +3,7 @@
 说明（供报告引用）：
 - 面板主体为课程演示用仿真数据：院校为编号占位样本；各省考生数、批次线、
   院校规模等按公开统计量级设定基准，指标间保留合理相关关系后叠加随机扰动。
-- 2024 年广东、山东两省的省级基线，以及深圳大学在这两省的两条录取记录，
+- 2024 年面板内全部 10 省的省级基线，以及深圳大学在这 10 省的录取记录，
   取自官方 / 院校公开渠道（见 real_anchors.py 与 docs/data-sources.md），
   在仿真结果之上定点覆盖；真实锚点不参与脏数据注入。
 - 生成时主动注入少量缺失值、重复行与异常值，供预处理环节（去重、缺失填补、
@@ -200,7 +200,7 @@ def main() -> None:
     df.to_csv(out_path, index=False, encoding="utf-8-sig")
 
     print(f"[generate_panel_data] 样本数: {len(df)}  字段数: {df.shape[1]}")
-    print(f"[generate_panel_data] 真实锚点记录: {len(real_keys)} 条（深大 2024 广东/山东，外部验证留出）")
+    print(f"[generate_panel_data] 真实锚点记录: {len(real_keys)} 条（深大 2024 十省，外部验证留出）")
     print(f"[generate_panel_data] 输出: {out_path}")
     print(f"[generate_panel_data] 年份: {config.YEARS[0]}-{config.YEARS[-1]}  "
           f"院校: {len(schools)}  省份: {len(provinces)}")
