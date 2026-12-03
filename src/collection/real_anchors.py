@@ -6,9 +6,10 @@
 口径约定（见 docs/data-sources.md）：
 - 每省只取一条可比口径：新高考省取物理类 / 综合改革，老高考省取理工；历史类、
   文史类、中外合作办学等其他类别不纳入面板。
-- 真实院校样本为深圳大学 1 所（S050），按外部验证校留出，不参与训练。
-- 院校级真实记录覆盖 2021–2024 年共 4 个年份、面板内 10 个省份；省级基线
-  （批次线、考生规模）目前仅登记 2024 年，其余年份省级环境字段仍为仿真量级。
+- 真实院校样本为深圳大学（S050）、广州大学（S049），均按外部验证校留出，不参与训练。
+- 深大记录覆盖 2021–2024 共 4 年、面板内 10 省；广大仅登记 2024 年，且 2024
+  年在浙江无普通类招生计划，该省锚点缺省、保留仿真。省级基线（批次线、考生规模）
+  目前仅登记 2024 年，其余年份省级环境字段仍为仿真量级。
 - 锚点取值、来源链接与检索日期在 docs/data-sources.md 中逐条登记。
 """
 from __future__ import annotations
@@ -89,11 +90,17 @@ REAL_PROVINCE_BASELINES: dict[tuple[str, int], dict] = {
     },
 }
 
-# 真实院校：深圳大学占 S050 这个本科席位；其余字段（预算、师资、规模）仍仿真
+# 真实院校锚点：身份信息用真实校名 / 层次，其余字段（预算、师资、规模）仍仿真。
+# 深圳大学占 S050 本科席位；广州大学占 S049 本科席位。
 REAL_SCHOOL: dict = {
     "school_id": "S050",
     "school_name": "深圳大学",
     "category": "本科",
+}
+
+REAL_SCHOOLS: dict[str, dict] = {
+    "S050": {"school_id": "S050", "school_name": "深圳大学", "category": "本科"},
+    "S049": {"school_id": "S049", "school_name": "广州大学", "category": "本科"},
 }
 
 # 院校级真实录取记录（普通类主科类最低分 / 最低排位；不含历史 / 文史 / 中外合作）
@@ -160,7 +167,24 @@ _SZU_BY_YEAR: dict[int, list[tuple[str, str, int, int, str]]] = {
     ],
 }
 
-REAL_SCHOOL_RECORDS: list[dict] = [
+# 广州大学 2024 年普通类主科类锚点。官网仅公布分专业录取表，取主科类全校最低分
+# 及其对应位次（代理口径，与院校专业组投档位次可能有轻微差异，详见来源文档）。
+# 2024 年广大在浙江无普通类招生计划，该省缺省，不登记锚点。
+_GZHU_2024_OUT = "https://zsjy.gzhu.edu.cn/info/2011/42261.htm"
+_GZHU_2024_GD = "https://zsjy.gzhu.edu.cn/info/2011/42211.htm"
+_GZHU_2024: list[tuple[str, str, int, int, str]] = [
+    ("广东", "物理类", 546, 75046, _GZHU_2024_GD),
+    ("山东", "综合改革", 547, 81425, _GZHU_2024_OUT),
+    ("河南", "理工", 586, 34230, _GZHU_2024_OUT),
+    ("四川", "理工", 602, 24964, _GZHU_2024_OUT),
+    ("湖南", "物理类", 570, 28408, _GZHU_2024_OUT),
+    ("湖北", "物理类", 589, 23071, _GZHU_2024_OUT),
+    ("江苏", "物理类", 568, 60584, _GZHU_2024_OUT),
+    ("河北", "物理类", 563, 43129, _GZHU_2024_OUT),
+    ("安徽", "物理类", 585, 35375, _GZHU_2024_OUT),
+]
+
+_RECORDS_SZU = [
     {
         "school_id": REAL_SCHOOL["school_id"],
         "province": province,
@@ -174,6 +198,22 @@ REAL_SCHOOL_RECORDS: list[dict] = [
     for year, rows in _SZU_BY_YEAR.items()
     for province, track, min_score, min_rank, source_url in rows
 ]
+
+_RECORDS_GZHU = [
+    {
+        "school_id": "S049",
+        "province": province,
+        "year": 2024,
+        "track": track,
+        "min_score": min_score,
+        "min_rank": min_rank,
+        "source": f"广大 2024 年录取情况（{track}主科类最低分 / 排位，分专业表代理口径）",
+        "source_url": source_url,
+    }
+    for province, track, min_score, min_rank, source_url in _GZHU_2024
+]
+
+REAL_SCHOOL_RECORDS: list[dict] = _RECORDS_SZU + _RECORDS_GZHU
 
 
 def baseline_key(province: str, year: int) -> tuple[str, int]:

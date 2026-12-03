@@ -3,9 +3,10 @@
 说明（供报告引用）：
 - 面板主体为课程演示用仿真数据：院校为编号占位样本；各省考生数、批次线、
   院校规模等按公开统计量级设定基准，指标间保留合理相关关系后叠加随机扰动。
-- 2024 年面板内全部 10 省的省级基线，以及深圳大学在这 10 省的录取记录，
-  取自官方 / 院校公开渠道（见 real_anchors.py 与 docs/data-sources.md），
-  在仿真结果之上定点覆盖；真实锚点不参与脏数据注入。
+- 2024 年面板内全部 10 省的省级基线，以及深圳大学（2021–2024 十省）、
+  广州大学（2024 年 9 省，浙江缺省）的录取记录，取自官方 / 院校公开渠道
+  （见 real_anchors.py 与 docs/data-sources.md），在仿真结果之上定点覆盖；
+  真实锚点不参与脏数据注入。
 - 生成时主动注入少量缺失值、重复行与异常值，供预处理环节（去重、缺失填补、
   异常处理）演示；字段清单、唯一键与下游接口保持不变。
 
@@ -54,10 +55,11 @@ def build_schools(rng: np.random.Generator) -> pd.DataFrame:
 
     schools = pd.DataFrame(rows)
 
-    # 真实院校锚点：深圳大学占 S050 席位，身份信息用真实校名，规模类字段仍仿真
-    mask = schools["school_id"] == real_anchors.REAL_SCHOOL["school_id"]
-    schools.loc[mask, "school_name"] = real_anchors.REAL_SCHOOL["school_name"]
-    schools.loc[mask, "category"] = real_anchors.REAL_SCHOOL["category"]
+    # 真实院校锚点：身份信息用真实校名 / 层次，规模类字段仍仿真
+    for info in real_anchors.REAL_SCHOOLS.values():
+        mask = schools["school_id"] == info["school_id"]
+        schools.loc[mask, "school_name"] = info["school_name"]
+        schools.loc[mask, "category"] = info["category"]
     return schools
 
 
@@ -200,7 +202,7 @@ def main() -> None:
     df.to_csv(out_path, index=False, encoding="utf-8-sig")
 
     print(f"[generate_panel_data] 样本数: {len(df)}  字段数: {df.shape[1]}")
-    print(f"[generate_panel_data] 真实锚点记录: {len(real_keys)} 条（深大 2021-2024 十省，外部验证留出）")
+    print(f"[generate_panel_data] 真实锚点记录: {len(real_keys)} 条（深大 2021-2024 十省、广大 2024 九省，外部验证留出）")
     print(f"[generate_panel_data] 输出: {out_path}")
     print(f"[generate_panel_data] 年份: {config.YEARS[0]}-{config.YEARS[-1]}  "
           f"院校: {len(schools)}  省份: {len(provinces)}")
