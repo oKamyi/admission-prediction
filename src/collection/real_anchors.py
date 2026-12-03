@@ -6,10 +6,11 @@
 口径约定（见 docs/data-sources.md）：
 - 每省只取一条可比口径：新高考省取物理类 / 综合改革，老高考省取理工；历史类、
   文史类、中外合作办学等其他类别不纳入面板。
-- 真实院校样本为深圳大学（S050）、广州大学（S049），均按外部验证校留出，不参与训练。
-- 深大记录覆盖 2021–2024 共 4 年、面板内 10 省；广大仅登记 2024 年，且 2024
-  年在浙江无普通类招生计划，该省锚点缺省、保留仿真。省级基线（批次线、考生规模）
-  目前仅登记 2024 年，其余年份省级环境字段仍为仿真量级。
+- 真实院校样本为中山大学（S001，985）、深圳大学（S050，本科）、广州大学
+  （S049，本科），均按外部验证校留出，不参与训练。
+- 深大记录覆盖 2021–2024 共 4 年、面板内 10 省；中大、广大仅登记 2024 年。
+  广大 2024 年在浙江无普通类招生计划，该省锚点缺省、保留仿真。省级基线（批次线、
+  考生规模）目前仅登记 2024 年，其余年份省级环境字段仍为仿真量级。
 - 锚点取值、来源链接与检索日期在 docs/data-sources.md 中逐条登记。
 """
 from __future__ import annotations
@@ -99,6 +100,7 @@ REAL_SCHOOL: dict = {
 }
 
 REAL_SCHOOLS: dict[str, dict] = {
+    "S001": {"school_id": "S001", "school_name": "中山大学", "category": "985"},
     "S050": {"school_id": "S050", "school_name": "深圳大学", "category": "本科"},
     "S049": {"school_id": "S049", "school_name": "广州大学", "category": "本科"},
 }
@@ -184,6 +186,22 @@ _GZHU_2024: list[tuple[str, str, int, int, str]] = [
     ("安徽", "物理类", 585, 35375, _GZHU_2024_OUT),
 ]
 
+# 中山大学 2024 年普通录取概况（学校级最低分 / 最低分排名，主科类）。
+# 取招生网"历年分数"页录取概况表，不含高校专项、中外合作办学。
+_SYSU_2024_URL = "https://admission.sysu.edu.cn/zsw/lnfs.html"
+_SYSU_2024: list[tuple[str, str, int, int, str]] = [
+    ("广东", "物理类", 624, 9763, _SYSU_2024_URL),
+    ("山东", "综合改革", 630, 8257, _SYSU_2024_URL),
+    ("河南", "理工", 647, 4332, _SYSU_2024_URL),
+    ("四川", "理工", 656, 3485, _SYSU_2024_URL),
+    ("湖南", "物理类", 634, 4618, _SYSU_2024_URL),
+    ("湖北", "物理类", 628, 7356, _SYSU_2024_URL),
+    ("江苏", "物理类", 646, 5945, _SYSU_2024_URL),
+    ("浙江", "综合改革", 663, 7191, _SYSU_2024_URL),
+    ("河北", "物理类", 627, 5409, _SYSU_2024_URL),
+    ("安徽", "物理类", 646, 5985, _SYSU_2024_URL),
+]
+
 _RECORDS_SZU = [
     {
         "school_id": REAL_SCHOOL["school_id"],
@@ -213,7 +231,21 @@ _RECORDS_GZHU = [
     for province, track, min_score, min_rank, source_url in _GZHU_2024
 ]
 
-REAL_SCHOOL_RECORDS: list[dict] = _RECORDS_SZU + _RECORDS_GZHU
+_RECORDS_SYSU = [
+    {
+        "school_id": "S001",
+        "province": province,
+        "year": 2024,
+        "track": track,
+        "min_score": min_score,
+        "min_rank": min_rank,
+        "source": f"中大 2024 年普通录取概况（{track}学校级最低分 / 最低排名）",
+        "source_url": source_url,
+    }
+    for province, track, min_score, min_rank, source_url in _SYSU_2024
+]
+
+REAL_SCHOOL_RECORDS: list[dict] = _RECORDS_SZU + _RECORDS_GZHU + _RECORDS_SYSU
 
 
 def baseline_key(province: str, year: int) -> tuple[str, int]:
