@@ -27,6 +27,8 @@ MIN_RANK_CAP = 1_000_000
 NUMERIC_COLS = [
     "min_rank",
     "min_score",
+    "avg_score",
+    "avg_rank",
     "plan_count",
     "province_candidates",
     "batch_line",

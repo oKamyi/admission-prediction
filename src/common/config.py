@@ -43,6 +43,8 @@ RAW_FIELDS = [
     "year",
     "min_rank",
     "min_score",
+    "avg_score",
+    "avg_rank",
     "plan_count",
     "province_candidates",
     "batch_line",
