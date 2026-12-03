@@ -1,4 +1,4 @@
-"""公开真实数据锚点（2024 年）。
+"""公开真实数据锚点。
 
 本模块登记从官方 / 院校公开渠道取到的真实数据，生成面板时在仿真结果之上
 **定点覆盖**对应记录；其余院校、省份、年份仍为仿真填充。
@@ -7,6 +7,8 @@
 - 每省只取一条可比口径：新高考省取物理类 / 综合改革，老高考省取理工；历史类、
   文史类、中外合作办学等其他类别不纳入面板。
 - 真实院校样本为深圳大学 1 所（S050），按外部验证校留出，不参与训练。
+- 院校级真实记录覆盖 2021–2024 年共 4 个年份、面板内 10 个省份；省级基线
+  （批次线、考生规模）目前仅登记 2024 年，其余年份省级环境字段仍为仿真量级。
 - 锚点取值、来源链接与检索日期在 docs/data-sources.md 中逐条登记。
 """
 from __future__ import annotations
@@ -87,48 +89,90 @@ REAL_PROVINCE_BASELINES: dict[tuple[str, int], dict] = {
     },
 }
 
-# 真实院校：深圳大学占 S050 这个本科席位；其余字段（预算、师资、规模）仍为仿真
+# 真实院校：深圳大学占 S050 这个本科席位；其余字段（预算、师资、规模）仍仿真
 REAL_SCHOOL: dict = {
     "school_id": "S050",
     "school_name": "深圳大学",
     "category": "本科",
 }
 
-# 院校级真实录取记录（2024，普通类主科类；不含历史 / 文史 / 中外合作）
-# 覆盖 min_score、min_rank；批次线与考生数沿用省级基线。
+# 院校级真实录取记录（普通类主科类最低分 / 最低排位；不含历史 / 文史 / 中外合作）
+# 元组顺序：(省份, 科类口径, min_score, min_rank, 来源链接)
 _SZU_2024_PDF = "https://zs.szu.edu.cn/__local/5/90/AC/D116685BE00614131E91A8E6FB6_6AF95345_2A4EE.pdf"
+_SZU_2024_GD = "https://zs.szu.edu.cn/__local/E/97/46/F922FB267E901D4E620467B87D5_C98D32F2_2F9034.pdf"
+_SZU_2023_PDF = "https://zs.szu.edu.cn/__local/7/F6/BA/127799912D752DCF8835A94E466_38D55E7D_344A5.pdf"
+_SZU_2023_GD = "https://zs.szu.edu.cn/info/1032/3761.htm"
+_SZU_2022_PDF_A = "https://zs.szu.edu.cn/__local/C/1E/8E/D61DDE465DCD514B7A22E201D20_E2D0DA2F_31381.pdf"
+_SZU_2022_PDF_B = "https://zs.szu.edu.cn/__local/8/DC/92/BC55B96C5015C0C95E970058A24_268CB71B_30307.pdf"
+_SZU_2022_GD = "https://zs.szu.edu.cn/info/1032/3378.htm"
+_SZU_2021_PAGE = "https://zs.szu.edu.cn/info/1032/2272.htm"
+_SZU_2021_GD = "https://edf.szu.edu.cn/info/1035/1448.htm"
+_SZU_2021_ZJ = "http://m.bendibao.com/show868944.html"
+
+_SZU_BY_YEAR: dict[int, list[tuple[str, str, int, int, str]]] = {
+    2024: [
+        ("广东", "物理类", 588, 30502, _SZU_2024_GD),
+        ("山东", "综合改革", 594, 26046, _SZU_2024_PDF),
+        ("河南", "理工", 613, 15403, _SZU_2024_PDF),
+        ("四川", "理工", 618, 15563, _SZU_2024_PDF),
+        ("湖南", "物理类", 611, 10070, _SZU_2024_PDF),
+        ("湖北", "物理类", 614, 11396, _SZU_2024_PDF),
+        ("江苏", "物理类", 622, 15670, _SZU_2024_PDF),
+        ("浙江", "综合改革", 639, 18594, _SZU_2024_PDF),
+        ("河北", "物理类", 598, 16454, _SZU_2024_PDF),
+        ("安徽", "物理类", 608, 20750, _SZU_2024_PDF),
+    ],
+    2023: [
+        ("广东", "物理类", 592, 33087, _SZU_2023_GD),
+        ("山东", "综合改革", 601, 23064, _SZU_2023_PDF),
+        ("河南", "理工", 610, 15416, _SZU_2023_PDF),
+        ("四川", "理工", 618, 13758, _SZU_2023_PDF),
+        ("湖南", "物理类", 617, 8866, _SZU_2023_PDF),
+        ("湖北", "物理类", 621, 10739, _SZU_2023_PDF),
+        ("江苏", "物理类", 623, 16748, _SZU_2023_PDF),
+        ("浙江", "综合改革", 641, 17573, _SZU_2023_PDF),
+        ("河北", "物理类", 605, 13152, _SZU_2023_PDF),
+        ("安徽", "物理类", 597, 16707, _SZU_2023_PDF),
+    ],
+    2022: [
+        ("广东", "物理类", 554, 33985, _SZU_2022_GD),
+        ("山东", "综合改革", 588, 22673, _SZU_2022_PDF_B),
+        ("河南", "理工", 596, 17463, _SZU_2022_PDF_A),
+        ("四川", "理工", 604, 16456, _SZU_2022_PDF_A),
+        ("湖南", "物理类", 595, 9829, _SZU_2022_PDF_A),
+        ("湖北", "物理类", 592, 10436, _SZU_2022_PDF_A),
+        ("江苏", "物理类", 595, 16679, _SZU_2022_PDF_A),
+        ("浙江", "综合改革", 633, 18156, _SZU_2022_PDF_B),
+        ("河北", "物理类", 591, 13583, _SZU_2022_PDF_A),
+        ("安徽", "物理类", 592, 14388, _SZU_2022_PDF_A),
+    ],
+    2021: [
+        ("广东", "物理类", 594, 27380, _SZU_2021_GD),
+        ("山东", "综合改革", 593, 21070, _SZU_2021_PAGE),
+        ("河南", "理工", 615, 16706, _SZU_2021_PAGE),
+        ("四川", "理工", 616, 13057, _SZU_2021_PAGE),
+        ("湖南", "物理类", 609, 8904, _SZU_2021_PAGE),
+        ("湖北", "物理类", 618, 9892, _SZU_2021_PAGE),
+        ("江苏", "物理类", 583, 15484, _SZU_2021_PAGE),
+        ("浙江", "综合改革", 627, 19682, _SZU_2021_ZJ),
+        ("河北", "物理类", 603, 12248, _SZU_2021_PAGE),
+        ("安徽", "物理类", 602, 13368, _SZU_2021_PAGE),
+    ],
+}
+
 REAL_SCHOOL_RECORDS: list[dict] = [
-    {"school_id": "S050", "province": "广东", "year": 2024, "track": "物理类",
-     "min_score": 588, "min_rank": 30502,
-     "source": "深大 2024 录取要点（物理类最低分 588 / 最低排位 30502）",
-     "source_url": "https://zs.szu.edu.cn/__local/E/97/46/F922FB267E901D4E620467B87D5_C98D32F2_2F9034.pdf"},
-    {"school_id": "S050", "province": "山东", "year": 2024, "track": "综合改革",
-     "min_score": 594, "min_rank": 26046, "source": "深大 2024 录取情况 PDF（综合改革）",
-     "source_url": _SZU_2024_PDF},
-    {"school_id": "S050", "province": "河南", "year": 2024, "track": "理工",
-     "min_score": 613, "min_rank": 15403, "source": "深大 2024 录取情况 PDF（理工）",
-     "source_url": _SZU_2024_PDF},
-    {"school_id": "S050", "province": "四川", "year": 2024, "track": "理工",
-     "min_score": 618, "min_rank": 15563, "source": "深大 2024 录取情况 PDF（理工）",
-     "source_url": _SZU_2024_PDF},
-    {"school_id": "S050", "province": "湖南", "year": 2024, "track": "物理类",
-     "min_score": 611, "min_rank": 10070, "source": "深大 2024 录取情况 PDF（物理）",
-     "source_url": _SZU_2024_PDF},
-    {"school_id": "S050", "province": "湖北", "year": 2024, "track": "物理类",
-     "min_score": 614, "min_rank": 11396, "source": "深大 2024 录取情况 PDF（物理）",
-     "source_url": _SZU_2024_PDF},
-    {"school_id": "S050", "province": "江苏", "year": 2024, "track": "物理类",
-     "min_score": 622, "min_rank": 15670, "source": "深大 2024 录取情况 PDF（物理）",
-     "source_url": _SZU_2024_PDF},
-    {"school_id": "S050", "province": "浙江", "year": 2024, "track": "综合改革",
-     "min_score": 639, "min_rank": 18594, "source": "深大 2024 录取情况 PDF（综合改革）",
-     "source_url": _SZU_2024_PDF},
-    {"school_id": "S050", "province": "河北", "year": 2024, "track": "物理类",
-     "min_score": 598, "min_rank": 16454, "source": "深大 2024 录取情况 PDF（物理）",
-     "source_url": _SZU_2024_PDF},
-    {"school_id": "S050", "province": "安徽", "year": 2024, "track": "物理类",
-     "min_score": 608, "min_rank": 20750, "source": "深大 2024 录取情况 PDF（物理）",
-     "source_url": _SZU_2024_PDF},
+    {
+        "school_id": REAL_SCHOOL["school_id"],
+        "province": province,
+        "year": year,
+        "track": track,
+        "min_score": min_score,
+        "min_rank": min_rank,
+        "source": f"深大 {year} 年录取情况（{track}主科类最低分 / 排位）",
+        "source_url": source_url,
+    }
+    for year, rows in _SZU_BY_YEAR.items()
+    for province, track, min_score, min_rank, source_url in rows
 ]
 
 

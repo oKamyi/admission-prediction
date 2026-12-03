@@ -200,7 +200,7 @@ def main() -> None:
     df.to_csv(out_path, index=False, encoding="utf-8-sig")
 
     print(f"[generate_panel_data] 样本数: {len(df)}  字段数: {df.shape[1]}")
-    print(f"[generate_panel_data] 真实锚点记录: {len(real_keys)} 条（深大 2024 十省，外部验证留出）")
+    print(f"[generate_panel_data] 真实锚点记录: {len(real_keys)} 条（深大 2021-2024 十省，外部验证留出）")
     print(f"[generate_panel_data] 输出: {out_path}")
     print(f"[generate_panel_data] 年份: {config.YEARS[0]}-{config.YEARS[-1]}  "
           f"院校: {len(schools)}  省份: {len(provinces)}")
