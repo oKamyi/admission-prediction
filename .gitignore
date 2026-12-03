@@ -28,6 +28,8 @@ env/
 data/raw/*.zip
 data/raw/*.tar.gz
 data/raw/*.jsonl.tmp
+data/raw/**/*.pdf
+data/raw/zy/
 *.log
 
 # ---- 本地安装包（Kafka/MongoDB 二进制，不入库）----
