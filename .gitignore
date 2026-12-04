@@ -32,6 +32,8 @@ data/raw/**/*.pdf
 data/raw/**/*.xls
 data/raw/**/*.xlsx
 data/raw/zy/
+# 扫描原图、OCR 原始行与草稿 audit 属中间产物，不入库；复核确认值写入 data/real/_audit/
+data/real/_raw/
 *.log
 
 # ---- 本地安装包（Kafka/MongoDB 二进制，不入库）----
