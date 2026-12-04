@@ -29,6 +29,8 @@ data/raw/*.zip
 data/raw/*.tar.gz
 data/raw/*.jsonl.tmp
 data/raw/**/*.pdf
+data/raw/**/*.xls
+data/raw/**/*.xlsx
 data/raw/zy/
 *.log
 
