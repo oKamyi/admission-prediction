@@ -24,6 +24,7 @@ PDF_URL = {
     "2023": "https://www.zjzs.net/attach/0/8598b2f0dc0b491db72ae3715d7d6d6c.pdf",
     "2024": "https://www.zjzs.net/attach/0/295dcf296207484b8dfa397615f38bf8.pdf",
     "2025": "https://www.zjzs.net/attach/0/31bcbe901d224ebc9505f2d1c9e9a578.pdf",
+    "2026": "https://www.zjzs.net/art/2026/7/21/art_155_12551.html",
 }
 PROVINCE = "浙江"
 TRACK = "综合改革"

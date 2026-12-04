@@ -23,6 +23,7 @@ XLS_URL = {
     "2022": "https://www.sdzk.cn/Floadup/file/20220720/6379394386491280723406560.xls",
     "2023": "https://www.sdzk.cn/Floadup/file/20230719/6382538122655052185031609.xls",
     "2024": "https://www.sdzk.cn/Floadup/file/20240719/6385700532268895241675882.xls",
+    "2026": "https://www.sdzk.cn/Floadup/file/20260719/6392007688153010366643145.xls",
 }
 PROVINCE = "山东"
 TRACK = "综合改革"

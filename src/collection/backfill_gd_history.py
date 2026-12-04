@@ -24,6 +24,7 @@ PDF_URL = {
     "2023": "https://zhaosheng.szpu.edu.cn/__local/C/68/48/E4C7D8A1169233D9064D51CDDE1_DD20B26D_1106F9.pdf",
     "2024": "https://www.eol.cn/m/gaokao/202407/W020240722410276031468.pdf",
     "2025": "https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf",
+    "2026": "https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf",
 }
 PROVINCE = "广东"
 TRACK = "物理类"
