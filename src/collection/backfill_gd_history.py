@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MAIN = ROOT / "data/real/admission_real_extended.csv"
 
 PDF_URL = {
+    "2022": "https://eea.gd.gov.cn/attachment/0/494/494060/3975482.pdf",
     "2023": "https://zhaosheng.szpu.edu.cn/__local/C/68/48/E4C7D8A1169233D9064D51CDDE1_DD20B26D_1106F9.pdf",
     "2024": "https://www.eol.cn/m/gaokao/202407/W020240722410276031468.pdf",
     "2025": "https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf",

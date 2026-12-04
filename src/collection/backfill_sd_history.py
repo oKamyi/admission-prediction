@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MAIN = ROOT / "data/real/admission_real_extended.csv"
 
 XLS_URL = {
+    "2022": "https://www.sdzk.cn/Floadup/file/20220720/6379394386491280723406560.xls",
     "2023": "https://www.sdzk.cn/Floadup/file/20230719/6382538122655052185031609.xls",
     "2024": "https://www.sdzk.cn/Floadup/file/20240719/6385700532268895241675882.xls",
 }
