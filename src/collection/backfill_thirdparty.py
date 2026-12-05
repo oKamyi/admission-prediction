@@ -29,6 +29,21 @@ FIELDS = ["school_id", "school_name", "category", "province", "year", "track",
           "min_score", "min_rank", "avg_score", "avg_rank", "source_type",
           "confidence", "method", "source_url"]
 
+# 新补采院校（首条入库时主表 meta 尚未登记，在此兜底校名与分层）
+NEW_SCHOOLS: dict[str, tuple[str, str]] = {
+    "S005": ("四川大学", "985"),
+    "S006": ("华中科技大学", "985"),
+    "S007": ("山东大学", "985"),
+    "S008": ("中南大学", "985"),
+    "S009": ("重庆大学", "985"),
+    "S010": ("吉林大学", "985"),
+    "S026": ("南京航空航天大学", "211"),
+    "S027": ("江南大学", "211"),
+    "S028": ("西南大学", "211"),
+    "S029": ("南昌大学", "211"),
+    "S030": ("福州大学", "211"),
+}
+
 
 def parse_args():
     year = "2022"
@@ -60,7 +75,7 @@ def main():
     added, skipped = [], []
     for a in audit_rows:
         sid = a["sid"]
-        name, category = meta.get(sid, (a["school"], ""))
+        name, category = meta.get(sid, NEW_SCHOOLS.get(sid, (a["school"], "")))
         key = (sid, a["province"], year)
         new_row = {
             "school_id": sid, "school_name": name, "category": category,
