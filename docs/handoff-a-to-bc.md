@@ -54,7 +54,7 @@ A 模块链路已在 VM 内跑通并验证：
 | `data/processed/panel_from_mongo.csv` | 从 MongoDB 导出的面板表（1549 行） | B、C 核对库内数据 |
 | `data/processed/panel_from_mongo.parquet` | 同上 Parquet 版本 | Spark / 平台读取 |
 
-> 注：`panel_clean.csv`、`panel_from_mongo.*`、`admission-raw.jsonl` 以 VM 实跑产物为准；仓库内副本在回传刷新前可能仍为旧仿真口径，以 `panel_raw.csv` 与本说明数字（1549）为准。
+> 注：`panel_clean.csv`、`panel_from_mongo.*`、`admission-raw.jsonl` 已按 VM 实跑结果回传仓库，均为 1549 口径；如需复核，可在 VM 重跑 `ingest` / `export` 与库内数据核对。
 
 ### 2.3 服务（VM 单机）
 
@@ -196,5 +196,5 @@ python -m src.storage.export
 - [x] 新增 `build_real_panel.py`：以 `data/real/admission_real_extended.csv`（1490 条）为主体，并入三锚点校 59 条，输出真实面板 `data/raw/panel_raw.csv`，共 **1549 条 / 47 校**；年份口径 2022–2026，2021 仅保留深大锚点 10 条。
 - [x] 校别特征从 `school_features.csv` 回填（预算 / 师资 / 在校生）；台账取不到的留空，不做仿真填充，交 B 阶段定填补或删列。`plan_count` 台账未采集、整列留空，清洗环节同校均值（兜底常数 60）填补并打 `plan_count_imputed` 标记。
 - [x] 省级 `province_candidates` / `batch_line` 仅回填 2024 十省真实基线，其余年份留空；追溯列 `track / source_type / confidence / source_url` 原样保留。
-- [x] **VM 链路已跑通（2026-12-05）**：离线 `clean_preprocess --source file` 与完整 Kafka 两条链路结果一致——去重 0、目标缺失剔除 0、`plan_count` 常数 60 兜底填补 1549、清洗后入库 **1549** 条；`panel_clean.csv`、`panel_from_mongo.csv/.parquet`、`admission-raw.jsonl` 均为 1549 口径。仓库内旧仿真底表待回传刷新（见任务清单）。
+- [x] **VM 链路已跑通（2026-12-05）**：离线 `clean_preprocess --source file` 与完整 Kafka 两条链路结果一致——去重 0、目标缺失剔除 0、`plan_count` 常数 60 兜底填补 1549、清洗后入库 **1549** 条；`panel_clean.csv`、`panel_from_mongo.csv/.parquet`、`admission-raw.jsonl` 已回传仓库并提交（`c33be53`），均为 1549 口径。
 - [ ] 特征策略（基准填充+标记 / 留空 / 删列）待拍板；台账剩余校别师资 / 在校生与分省计划数待补采。
