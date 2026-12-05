@@ -3,7 +3,7 @@
 > 负责人：A。本文档说明 A 模块已交付的代码、数据集、服务接口与已知注意事项，方便 B（Spark 分析 / PCA / 验证）和 C（建模 / 平台 / 统稿）直接接手。
 > 数据字典见 [`data-dictionary.md`](./data-dictionary.md)；部署与复现步骤见 [`../deploy/README.md`](../deploy/README.md)。
 >
-> **开工状态（2026-12-05，`main` 分支，提交 `9c72d19`）**：A 模块链路已在 VM 内跑通并验证；面板主体为多省市高校真实录取台账（1490 条），并入三锚点校 59 条，共 1549 条 / 47 校。离线 file 链路与完整 Kafka 链路结果一致。B、C 开工前请先 `git pull origin main` 拉最新 `data/processed` 底表；从 `main` 建自己的 `feature-成员-模块` 分支开发，完成后提 PR 由 A 统一合并，不要直接往 `main` 推送。
+> **开工状态（2026-12-06，`main` 分支最新提交）**：A 模块链路已在 VM 内跑通并验证；面板主体为多省市高校真实录取台账（1490 条），并入三锚点校 59 条，共 1549 条 / 47 校。离线 file 链路与完整 Kafka 链路结果一致，最终入库产物已按最新台账与计划数映射在 VM 重跑刷新。B、C 开工前请先 `git pull origin main` 拉最新 `data/processed` 底表；从 `main` 建自己的 `feature-成员-模块` 分支开发，完成后提 PR 由 A 统一合并，不要直接往 `main` 推送。
 
 ## 1. 当前状态
 
@@ -13,7 +13,7 @@ A 模块链路已在 VM 内跑通并验证：
 真实台账回灌面板 → CSV 转 JSONL → Kafka 分发 → Python 消费清洗 → MongoDB 入库 → CRUD 演示 → 导出 CSV / Parquet
 ```
 
-本次 VM 实跑统计（2026-12-05，离线 file 与 Kafka 两条链路一致）：
+本次 VM 实跑统计（2026-12-06，完整 Kafka 链路；离线 file 链路口径一致）：
 
 | 环节 | 数值 | 说明 |
 | --- | --- | --- |
@@ -196,9 +196,9 @@ python -m src.storage.export
 - [x] 新增 `build_real_panel.py`：以 `data/real/admission_real_extended.csv`（1490 条）为主体，并入三锚点校 59 条，输出真实面板 `data/raw/panel_raw.csv`，共 **1549 条 / 47 校**；年份口径 2022–2026，2021 仅保留深大锚点 10 条。
 - [x] 校别特征从 `school_features.csv` 回填（预算 / 师资 / 在校生）；台账取不到的留空，不做仿真填充。特征策略已定（2026-12-05）：留空交 B 插补，A 不基准填充、不删列。`plan_count` 首批已从粤鲁浙投档表采真值入 `plan_count_map.csv`（370 行）；其余留空，清洗环节同校均值（兜底常数 60）填补，仅缺失行打 `plan_count_imputed` 标记。
 - [x] 省级 `province_candidates` / `batch_line` 仅回填 2024 十省真实基线，其余年份留空；追溯列 `track / source_type / confidence / source_url` 原样保留。
-- [x] **VM 链路已跑通（2026-12-05）**：离线 `clean_preprocess --source file` 与完整 Kafka 两条链路结果一致——去重 0、目标缺失剔除 0、`plan_count` 常数 60 兜底填补 1549、清洗后入库 **1549** 条；`panel_clean.csv`、`panel_from_mongo.csv/.parquet`、`admission-raw.jsonl` 已回传仓库并提交（`c33be53`），均为 1549 口径。
+- [x] **VM 链路已跑通并两次刷新**：2026-12-05 首次跑通离线 file 与完整 Kafka 两条链路；2026-12-06 按最新校别台账与分省计划数映射重跑完整 Kafka 链路——去重 0、目标缺失剔除 0、`plan_count` 真值 370 行 / 缺失兜底 1179 行、清洗后入库 **1549** 条；`panel_clean.csv`、`panel_from_mongo.csv/.parquet`、`admission-raw.jsonl` 已按本次 VM 实跑结果回传仓库，均为 1549 口径。
 - [x] 特征策略已定（2026-12-05）：校别 / 省级缺失字段**留空交 B 插补**，A 不基准填充、不删列。
 - [x] 47 校专任教师 / 在校生已回填台账（2026-12-05 扩采；部分为官网概数，口径、年份与来源见 `school_features.csv` 备注）。
 - [ ] 预算 25 校待部门预算 / 决算公告补齐（当前 22 校有真值，取"本年收入合计"折亿元）；补采后需在 VM 重跑链路回灌。
 - [ ] 分省 `plan_count` 计划数续采：浙江 PDF 2023–2025、河南 / 四川 / 湖南 / 湖北 / 江苏 / 河北 / 安徽六省及山东 2026 仍缺；补采后回灌面板并在 VM 重跑刷新。
-- [ ] 台账扩采后，最终入库产物（`panel_clean.csv` / `panel_from_mongo.csv/.parquet` / `admission-raw.jsonl`）需在 VM 重跑 `clean_preprocess → ingest → export` 刷新；Mac 本地仅离线重生成 `panel_raw.csv`（1549 条口径不变）。
+- [x] 最终入库产物已在 2026-12-06 VM 重跑 `clean_preprocess → ingest → export` 刷新回传（`panel_raw.csv` 1549 条口径不变，本次与 VM 重建结果一致）。
