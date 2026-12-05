@@ -49,6 +49,7 @@ OUTPUT_FIELDS = PANEL_FIELDS + TRACE_FIELDS
 
 REAL_TABLE = config.ROOT_DIR / "data" / "real" / "admission_real_extended.csv"
 FEATURE_TABLE = config.ROOT_DIR / "data" / "real" / "school_features.csv"
+PLAN_MAP = config.ROOT_DIR / "data" / "real" / "plan_count_map.csv"
 
 # 锚点校在主表之外，source_type 统一标注为公开渠道锚点
 ANCHOR_SOURCE_TYPE = "锚点(公开渠道)"
@@ -82,6 +83,20 @@ def load_features() -> dict[str, dict]:
                 "student_count": row.get("student_count", "").strip(),
             }
     return features
+
+
+def load_plan_map() -> dict[tuple[str, str, str], str]:
+    """读取分省计划数映射，按 (school_id, province, year) 索引；无映射留空。"""
+    plan: dict[tuple[str, str, str], str] = {}
+    if not PLAN_MAP.exists():
+        return plan
+    with open(PLAN_MAP, encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):
+            pc = row.get("plan_count", "").strip()
+            if pc:
+                plan[(row["school_id"].strip(), row["province"].strip(),
+                       str(row["year"]).strip())] = pc
+    return plan
 
 
 def load_real_table() -> list[dict]:
@@ -130,8 +145,9 @@ def baseline(province: str, year: int) -> dict[str, str]:
     }
 
 
-def build(records: list[dict], features: dict[str, dict]) -> list[dict]:
-    """对齐面板 schema，回填校别特征与省级基线，按键去重。"""
+def build(records: list[dict], features: dict[str, dict],
+          plan_map: dict[tuple[str, str, str], str]) -> list[dict]:
+    """对齐面板 schema，回填校别特征、计划数与省级基线，按键去重。"""
     rows: list[dict] = []
     seen: set[tuple[str, str, str]] = set()
 
@@ -153,7 +169,7 @@ def build(records: list[dict], features: dict[str, dict]) -> list[dict]:
             "min_score": _to_int(raw.get("min_score", "")),
             "avg_score": "",
             "avg_rank": "",
-            "plan_count": "",  # 台账未采集，清洗环节同校均值填补
+            "plan_count": plan_map.get(key, ""),  # 无映射留空，清洗环节兜底
             "province_candidates": base["province_candidates"],
             "batch_line": base["batch_line"],
             "school_budget": feat.get("school_budget", ""),
@@ -197,8 +213,9 @@ def main() -> None:
 
     config.ensure_data_dirs()
     features = load_features()
+    plan_map = load_plan_map()
     records = load_real_table()
-    rows = build(records, features)
+    rows = build(records, features, plan_map)
 
     out_path = Path(args.output)
     write_panel(rows, out_path)
@@ -209,6 +226,8 @@ def main() -> None:
     print(f"[build_real_panel] 面板记录: {len(rows)} 条  院校: {n_schools} 所")
     print(f"[build_real_panel] 锚点校记录: {n_anchors} 条（外部验证留出，不参与训练）")
     print(f"[build_real_panel] 位次缺失行: {n_missing_rank} 条（清洗环节剔除）")
+    n_plan = sum(1 for r in rows if r["plan_count"])
+    print(f"[build_real_panel] 计划数有值行: {n_plan} 条（其余留空交清洗兜底）")
     print(f"[build_real_panel] 特征台账覆盖校数: {len(features)}")
     print(f"[build_real_panel] 输出: {out_path}")
 

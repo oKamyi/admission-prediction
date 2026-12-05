@@ -88,9 +88,9 @@ def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     missing = df["plan_count"].isna()
     group_mean = df.groupby("school_id")["plan_count"].transform("mean")
     global_mean = df["plan_count"].mean()
-    # 真实面板分省计划数尚未采集，可能整列缺失；同校 / 全局均值均为空时，
-    # 用基准常数兜底，避免 NaN 无法转整型。该兜底值同样打 imputed 标记，
-    # 仅作占位，供下游 B 阶段复核或删列。
+    # 计划数部分省年已采真值（粤鲁浙，见 plan_count_map.csv）；仅缺失行兜底。
+    # 同校 / 全局均值均为空时，用基准常数 60 兜底，避免 NaN 无法转整型；
+    # 兜底行打 imputed 标记，仅作占位，供下游 B 阶段复核或删列。
     fallback_plan = float(global_mean) if pd.notna(global_mean) else 60.0
     df["plan_count"] = df["plan_count"].fillna(group_mean).fillna(global_mean).fillna(fallback_plan)
     df.loc[missing, "plan_count_imputed"] = True
