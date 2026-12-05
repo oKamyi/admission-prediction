@@ -1,0 +1,217 @@
+"""真实面板回灌：把真实录取台账 + 锚点校 + 省级基线对齐成下游面板 schema。
+
+背景
+----
+旧 ``generate_panel_data.py`` 产出的是 50 校 × 10 省 × 6 年的仿真面板，
+校别特征（预算 / 师资 / 规模）与省级环境字段均为仿真量级，不可复用。本脚本
+改为读取已采集的真实台账，输出下游 ``clean_preprocess → ingest → export``
+链路可直接消费的 ``data/raw/panel_raw.csv``，接口字段与旧面板保持一致。
+
+输入
+----
+- ``data/real/admission_real_extended.csv``：真实录取主表（y = ``min_rank``）。
+- ``data/real/school_features.csv``：校别真实特征台账（预算 / 师资 / 在校生）。
+- ``src.collection.real_anchors``：三所外部验证锚点校（S001 中大 / S049 广大 /
+  S050 深大）录取记录与 2024 十省省级基线；锚点校不在主表内，在此并入。
+
+口径
+----
+- 粒度：一条记录 = 学校 × 省份 × 年份；唯一键 ``school_id + province + year``，
+  重复保留首条（主表优先，锚点补充）。
+- 只纳入 ``min_rank`` 非空的行；目标缺失格不铺仿真空行，交清洗环节剔除。
+- 校别特征：台账有真值用真值，取不到留空，**不在本步做仿真填充**；
+  留空的预算 / 师资 / 规模交 B 阶段决定填补或删列（策略待拍板，脚本不预设）。
+- ``plan_count``（分省计划数）台账暂未采集，统一留空，由清洗环节按同校均值
+  兜底填补并打 ``plan_count_imputed`` 标记。
+- 省级字段 ``province_candidates`` / ``batch_line``：仅 2024 十省有真实基线，
+  其余年份留空。
+- 追溯列 ``track / source_type / confidence / source_url`` 原样保留，便于
+  回溯采集口径，不参与建模。
+
+用法（离线，不依赖 Kafka / MongoDB / pandas）：
+    python -m src.collection.build_real_panel
+    python -m src.collection.build_real_panel --output data/raw/panel_raw.csv
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+from pathlib import Path
+
+from src.collection import real_anchors
+from src.common import config
+
+# 面板建模字段（与 config.RAW_FIELDS 一致，下游 clean / ingest / export 读取）
+PANEL_FIELDS = config.RAW_FIELDS
+# 追溯列：保留采集口径，不进建模特征
+TRACE_FIELDS = ["track", "source_type", "confidence", "source_url"]
+OUTPUT_FIELDS = PANEL_FIELDS + TRACE_FIELDS
+
+REAL_TABLE = config.ROOT_DIR / "data" / "real" / "admission_real_extended.csv"
+FEATURE_TABLE = config.ROOT_DIR / "data" / "real" / "school_features.csv"
+
+# 锚点校在主表之外，source_type 统一标注为公开渠道锚点
+ANCHOR_SOURCE_TYPE = "锚点(公开渠道)"
+ANCHOR_CONFIDENCE = "精确"
+
+
+def _to_int(value: str) -> str:
+    """空值原样返回；可转整数的去小数，便于下游规整。"""
+    if value is None:
+        return ""
+    value = str(value).strip()
+    if value == "" or value.lower() in ("nan", "none", "null"):
+        return ""
+    try:
+        return str(int(round(float(value))))
+    except ValueError:
+        return value
+
+
+def load_features() -> dict[str, dict]:
+    """读取校别特征台账，按 school_id 索引。"""
+    features: dict[str, dict] = {}
+    if not FEATURE_TABLE.exists():
+        return features
+    with open(FEATURE_TABLE, encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):
+            sid = row["school_id"].strip()
+            features[sid] = {
+                "school_budget": row.get("school_budget_yi", "").strip(),
+                "teacher_count": row.get("teacher_count", "").strip(),
+                "student_count": row.get("student_count", "").strip(),
+            }
+    return features
+
+
+def load_real_table() -> list[dict]:
+    """读取真实录取主表，只保留位次非空行。"""
+    records: list[dict] = []
+    with open(REAL_TABLE, encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):
+            if not str(row.get("min_rank", "")).strip():
+                continue
+            records.append(row)
+    return records
+
+
+def anchor_records() -> list[dict]:
+    """把 real_anchors 中的三校录取记录转成面板行字典。"""
+    out: list[dict] = []
+    for rec in real_anchors.REAL_SCHOOL_RECORDS:
+        sid = rec["school_id"]
+        info = real_anchors.REAL_SCHOOLS.get(sid, {})
+        out.append(
+            {
+                "school_id": sid,
+                "school_name": info.get("school_name", ""),
+                "category": info.get("category", ""),
+                "province": rec["province"],
+                "year": str(rec["year"]),
+                "track": rec.get("track", ""),
+                "min_score": _to_int(rec.get("min_score", "")),
+                "min_rank": _to_int(rec.get("min_rank", "")),
+                "source_type": ANCHOR_SOURCE_TYPE,
+                "confidence": ANCHOR_CONFIDENCE,
+                "source_url": rec.get("source_url", ""),
+            }
+        )
+    return out
+
+
+def baseline(province: str, year: int) -> dict[str, str]:
+    """取省级基线（批次线 / 考生数），无登记则留空。"""
+    base = real_anchors.REAL_PROVINCE_BASELINES.get((province, year))
+    if not base:
+        return {"province_candidates": "", "batch_line": ""}
+    return {
+        "province_candidates": _to_int(base.get("province_candidates", "")),
+        "batch_line": _to_int(base.get("batch_line", "")),
+    }
+
+
+def build(records: list[dict], features: dict[str, dict]) -> list[dict]:
+    """对齐面板 schema，回填校别特征与省级基线，按键去重。"""
+    rows: list[dict] = []
+    seen: set[tuple[str, str, str]] = set()
+
+    def emit(raw: dict) -> None:
+        key = (raw["school_id"], raw["province"], str(raw["year"]))
+        if key in seen:
+            return  # 主表优先，锚点 / 重复键不覆盖
+        seen.add(key)
+
+        feat = features.get(raw["school_id"], {})
+        base = baseline(raw["province"], int(raw["year"]))
+
+        row = {
+            "school_id": raw["school_id"],
+            "school_name": raw.get("school_name", ""),
+            "province": raw["province"],
+            "year": _to_int(raw["year"]),
+            "min_rank": _to_int(raw.get("min_rank", "")),
+            "min_score": _to_int(raw.get("min_score", "")),
+            "avg_score": "",
+            "avg_rank": "",
+            "plan_count": "",  # 台账未采集，清洗环节同校均值填补
+            "province_candidates": base["province_candidates"],
+            "batch_line": base["batch_line"],
+            "school_budget": feat.get("school_budget", ""),
+            "teacher_count": _to_int(feat.get("teacher_count", "")),
+            "student_count": _to_int(feat.get("student_count", "")),
+            "category": raw.get("category", ""),
+            # 追溯列
+            "track": raw.get("track", ""),
+            "source_type": raw.get("source_type", ""),
+            "confidence": raw.get("confidence", ""),
+            "source_url": raw.get("source_url", ""),
+        }
+        rows.append(row)
+
+    # 1) 真实主表（优先）
+    for raw in records:
+        emit(raw)
+    # 2) 锚点校补充（主表未覆盖 S001 / S049 / S050）
+    for raw in anchor_records():
+        emit(raw)
+
+    return rows
+
+
+def write_panel(rows: list[dict], out_path: Path) -> None:
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(out_path, "w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=OUTPUT_FIELDS)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="真实台账回灌面板")
+    parser.add_argument(
+        "--output",
+        default=str(config.DATA_RAW_DIR / "panel_raw.csv"),
+        help="输出面板 CSV 路径",
+    )
+    args = parser.parse_args()
+
+    config.ensure_data_dirs()
+    features = load_features()
+    records = load_real_table()
+    rows = build(records, features)
+
+    out_path = Path(args.output)
+    write_panel(rows, out_path)
+
+    n_schools = len({r["school_id"] for r in rows})
+    n_anchors = sum(1 for r in rows if r["source_type"] == ANCHOR_SOURCE_TYPE)
+    n_missing_rank = sum(1 for r in rows if not r["min_rank"])
+    print(f"[build_real_panel] 面板记录: {len(rows)} 条  院校: {n_schools} 所")
+    print(f"[build_real_panel] 锚点校记录: {n_anchors} 条（外部验证留出，不参与训练）")
+    print(f"[build_real_panel] 位次缺失行: {n_missing_rank} 条（清洗环节剔除）")
+    print(f"[build_real_panel] 特征台账覆盖校数: {len(features)}")
+    print(f"[build_real_panel] 输出: {out_path}")
+
+
+if __name__ == "__main__":
+    main()

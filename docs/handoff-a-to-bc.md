@@ -34,7 +34,8 @@ A 模块链路已在 VM 内跑通并验证：
 | 路径 | 作用 |
 | --- | --- |
 | `src/common/config.py` | 路径、Kafka / Mongo 连接参数、年份与规模等配置（可读环境变量 `.env` 覆盖） |
-| `src/collection/generate_panel_data.py` | 生成仿真面板原始数据，注入脏数据 |
+| `src/collection/generate_panel_data.py` | 生成仿真面板原始数据，注入脏数据（旧入口，保留备查；真实回灌已切到 `build_real_panel.py`） |
+| `src/collection/build_real_panel.py` | **真实面板回灌入口**：读真实录取台账 + 三校锚点 + 2024 省级基线，对齐面板 schema 输出 `panel_raw.csv`；纯标准库，离线可跑 |
 | `src/collection/csv_to_jsonl.py` | 原始 CSV → 一行一条 JSON 的 JSONL（本地转换，不连 Kafka） |
 | `src/collection/clean_preprocess.py` | 消费 Kafka（或 `--source file` 直读 CSV）并清洗，输出干净面板表 |
 | `src/storage/db.py` | MongoDB 连接单例 |
@@ -187,3 +188,11 @@ python -m src.storage.export
 - [x] 深大锚点补录至 2021–2023 三个完整年份（每年 10 省，共 30 条；连同 2024 共 40 条），2020 / 2019 因公开覆盖不全与旧分制未纳入（2026-12-03）；VM 重跑回填（去重 30、剔除 74、填补 43，入库 2926 行）。
 - [x] 新增广州大学（S049）2024 年 9 省真实锚点（浙江无普通类计划、缺省），分专业表代理口径；深技大 / 暨大因取数受限本轮未纳入（2026-12-03）；待 VM 重跑回填底表与清洗统计。
 - [x] 新增中山大学（S001，985）2024 年 10 省普通录取概况锚点（学校级最低分 / 最低排名）；锚点合计 59 条；VM 重跑回填（去重 30、剔除 74、填补 43，入库 2926 行），底表已回传仓库 `data/`（2026-12-03）。
+
+### 7.1 真实面板回灌（feature-real-panel 分支，2026-12-05）
+
+- [x] 新增 `build_real_panel.py`：以 `data/real/admission_real_extended.csv`（1490 条）为主体，并入三锚点校 59 条，输出真实面板 `data/raw/panel_raw.csv`，共 **1549 条 / 47 校**；年份口径 2022–2026，2021 仅保留深大锚点 10 条。
+- [x] 校别特征从 `school_features.csv` 回填（预算 / 师资 / 在校生）；台账取不到的留空，不做仿真填充，交 B 阶段定填补或删列。`plan_count` 台账未采集、整列留空，清洗环节同校均值（兜底常数 60）填补并打 `plan_count_imputed` 标记。
+- [x] 省级 `province_candidates` / `batch_line` 仅回填 2024 十省真实基线，其余年份留空；追溯列 `track / source_type / confidence / source_url` 原样保留。
+- [ ] **待 VM 离线跑通**：`clean_preprocess --source file` → `ingest` → `export`，回填真实口径下的去重 / 剔除 / 填补条数与 `panel_clean.csv`、`panel_from_mongo.*` 底表；Mac 侧仅完成脚本与产出结构校验，未装 pandas / Kafka / Mongo。
+- [ ] 特征策略（基准填充+标记 / 留空 / 删列）待拍板；台账剩余校别师资 / 在校生与分省计划数待补采。

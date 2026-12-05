@@ -55,7 +55,7 @@ bash deploy/stop-all.sh        # 停止全部
 cd ~/admission-prediction
 source .venv/bin/activate
 
-python -m src.collection.generate_panel_data   # 1. 生成原始面板 -> data/raw/panel_raw.csv
+python -m src.collection.build_real_panel    # 1. 真实台账回灌面板 -> data/raw/panel_raw.csv（旧仿真入口 generate_panel_data.py 保留备查）
 python -m src.collection.csv_to_jsonl          # 2. CSV -> JSONL -> data/raw/admission-raw.jsonl
 
 # 3. Kafka 命令行生产者投递（Java 客户端，批量稳定；纯 Python 生产者在 VM 下不稳定）

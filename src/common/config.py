@@ -30,7 +30,9 @@ MONGO_DB = os.getenv("MONGO_DB", "admission")
 MONGO_COLLECTION = os.getenv("MONGO_COLLECTION", "panel_records")
 
 # 数据规模
-YEARS = [int(y) for y in os.getenv("YEARS", "2019,2020,2021,2022,2023,2024,2025,2026").split(",")]
+# 年份口径切到 2022–2026；2021 仅保留深圳大学锚点特例（见 real_anchors.py），
+# 2019 / 2020 弃用。环境变量 YEARS 可覆盖。
+YEARS = [int(y) for y in os.getenv("YEARS", "2022,2023,2024,2025,2026").split(",")]
 NUM_SCHOOLS = int(os.getenv("NUM_SCHOOLS", "50"))
 NUM_PROVINCES = int(os.getenv("NUM_PROVINCES", "10"))
 RANDOM_SEED = int(os.getenv("RANDOM_SEED", "42"))

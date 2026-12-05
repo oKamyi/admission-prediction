@@ -38,8 +38,8 @@ bash deploy/stop-all.sh        # 停止全部
 ## A 模块运行步骤（VM 仓库根目录，`.venv` 激活后）
 
 ```bash
-# 1. 生成仿真面板原始数据 -> data/raw/panel_raw.csv
-python -m src.collection.generate_panel_data
+# 1. 真实台账回灌面板 -> data/raw/panel_raw.csv（旧仿真入口 generate_panel_data.py 保留备查）
+python -m src.collection.build_real_panel
 
 # 2. CSV 转一行一条 JSON 的 JSONL -> data/raw/admission-raw.jsonl
 python -m src.collection.csv_to_jsonl

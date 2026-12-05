@@ -26,7 +26,7 @@ def main() -> None:
     config.ensure_data_dirs()
     raw_path = config.DATA_RAW_DIR / "panel_raw.csv"
     if not raw_path.exists():
-        raise FileNotFoundError(f"原始数据不存在，请先运行 generate_panel_data.py: {raw_path}")
+        raise FileNotFoundError(f"原始数据不存在，请先运行 build_real_panel.py: {raw_path}")
 
     df = pd.read_csv(raw_path)
 
