@@ -3,7 +3,7 @@
 > 负责人：A。本文档说明 A 模块已交付的代码、数据集、服务接口与已知注意事项，方便 B（Spark 分析 / PCA / 验证）和 C（建模 / 平台 / 统稿）直接接手。
 > 数据字典见 [`data-dictionary.md`](./data-dictionary.md)；部署与复现步骤见 [`../deploy/README.md`](../deploy/README.md)。
 >
-> **开工状态（2026-12-05，`feature-real-panel` 分支，提交 `6db6979`）**：A 模块链路已在 VM 内跑通并验证；面板主体为多省市高校真实录取台账（1490 条），并入三锚点校 59 条，共 1549 条 / 47 校。离线 file 链路与完整 Kafka 链路结果一致。B、C 开工前请先 `git pull origin feature-real-panel` 拉最新 `data/processed` 底表；从该分支建自己的 `feature-成员-模块` 分支开发，完成后提 PR 由 A 统一合并，不要直接往 `main` 推送。
+> **开工状态（2026-12-05，`main` 分支，提交 `9c72d19`）**：A 模块链路已在 VM 内跑通并验证；面板主体为多省市高校真实录取台账（1490 条），并入三锚点校 59 条，共 1549 条 / 47 校。离线 file 链路与完整 Kafka 链路结果一致。B、C 开工前请先 `git pull origin main` 拉最新 `data/processed` 底表；从 `main` 建自己的 `feature-成员-模块` 分支开发，完成后提 PR 由 A 统一合并，不要直接往 `main` 推送。
 
 ## 1. 当前状态
 
@@ -123,7 +123,7 @@ pip install -r requirements.txt
 
 **上手清单：**
 
-1. 拉最新代码：`git pull origin feature-real-panel`，建议从该分支建自己的 `feature-b-spark-pca` 分支开发，完成后提 PR 给 A 合并，不要直接推 `main`。
+1. 拉最新代码：`git pull origin main`，建议从 `main` 建自己的 `feature-b-spark-pca` 分支开发，完成后提 PR 给 A 合并，不要直接推 `main`。
 2. 离线读 `data/processed/panel_clean.csv`（1549 行）；Spark 场景可直接用 `panel_from_mongo.parquet`。
 3. 先做描述统计与分组对比（按 `category`、`province`、`year`），目标变量为 `min_rank`。
 4. 类别编码 `province`、`category`；数值特征标准化；相关性筛选；PCA 降维并输出方差解释；最后形成入模特征清单交 C。
@@ -191,7 +191,7 @@ python -m src.storage.export
 - [x] 新增广州大学（S049）2024 年 9 省真实锚点（浙江无普通类计划、缺省），分专业表代理口径；深技大 / 暨大因取数受限本轮未纳入（2026-12-03）；待 VM 重跑回填底表与清洗统计。
 - [x] 新增中山大学（S001，985）2024 年 10 省普通录取概况锚点（学校级最低分 / 最低排名）；锚点合计 59 条；VM 重跑回填（去重 30、剔除 74、填补 43，入库 2926 行），底表已回传仓库 `data/`（2026-12-03）。
 
-### 7.1 真实面板回灌（feature-real-panel 分支，2026-12-05）
+### 7.1 真实面板回灌（2026-12-05，已并入 `main`）
 
 - [x] 新增 `build_real_panel.py`：以 `data/real/admission_real_extended.csv`（1490 条）为主体，并入三锚点校 59 条，输出真实面板 `data/raw/panel_raw.csv`，共 **1549 条 / 47 校**；年份口径 2022–2026，2021 仅保留深大锚点 10 条。
 - [x] 校别特征从 `school_features.csv` 回填（预算 / 师资 / 在校生）；台账取不到的留空，不做仿真填充，交 B 阶段定填补或删列。`plan_count` 台账未采集、整列留空，清洗环节同校均值（兜底常数 60）填补并打 `plan_count_imputed` 标记。
