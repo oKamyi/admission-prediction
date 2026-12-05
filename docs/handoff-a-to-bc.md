@@ -3,29 +3,29 @@
 > 负责人：A。本文档说明 A 模块已交付的代码、数据集、服务接口与已知注意事项，方便 B（Spark 分析 / PCA / 验证）和 C（建模 / 平台 / 统稿）直接接手。
 > 数据字典见 [`data-dictionary.md`](./data-dictionary.md)；部署与复现步骤见 [`../deploy/README.md`](../deploy/README.md)。
 >
-> **开工状态（2026-12-03）**：A 模块链路已跑通；数据集在仿真面板基础上接入了 2024 面板内全部 10 省的省级基线，以及深大 2021–2024 共 4 年、10 省的 40 条、广大 2024 年 9 省的 9 条真实录取记录（见 [`data-sources.md`](./data-sources.md)）。B、C 开工前请先 `git pull origin main` 拉最新 `data/processed` 底表；从 `main` 建自己的 `feature-成员-模块` 分支开发，完成后提 PR 由 A 统一合并，不要直接往 `main` 推送。
+> **开工状态（2026-12-05，`feature-real-panel` 分支，提交 `6db6979`）**：A 模块链路已在 VM 内跑通并验证；面板主体为多省市高校真实录取台账（1490 条），并入三锚点校 59 条，共 1549 条 / 47 校。离线 file 链路与完整 Kafka 链路结果一致。B、C 开工前请先 `git pull origin feature-real-panel` 拉最新 `data/processed` 底表；从该分支建自己的 `feature-成员-模块` 分支开发，完成后提 PR 由 A 统一合并，不要直接往 `main` 推送。
 
 ## 1. 当前状态
 
 A 模块链路已在 VM 内跑通并验证：
 
 ```
-生成仿真面板 → CSV 转 JSONL → Kafka 分发 → Python 消费清洗 → MongoDB 入库 → CRUD 演示 → 导出 CSV / Parquet
+真实台账回灌面板 → CSV 转 JSONL → Kafka 分发 → Python 消费清洗 → MongoDB 入库 → CRUD 演示 → 导出 CSV / Parquet
 ```
 
-本次实跑统计（种子固定 `RANDOM_SEED=42`，可复现）：
+本次 VM 实跑统计（2026-12-05，离线 file 与 Kafka 两条链路一致）：
 
 | 环节 | 数值 | 说明 |
 | --- | --- | --- |
-| 原始记录 | 3030 | 含注入的缺失值、重复行、异常值，供清洗演示 |
-| 去重剔除 | 30 | 唯一键 `school_id + province + year`，保留首条 |
-| 目标缺失剔除 | 74 | `min_rank` 缺失或异常（≤0 或 >1,000,000）的行不纳入建模 |
-| `plan_count` 填补 | 43 | 缺失按同校均值（兜底全局均值）填补，并打 `plan_count_imputed` 标记；真实锚点行不参与缺失注入 |
-| **清洗后入库** | **2926** | MongoDB 集合与导出数据集均为 2926 行 |
+| 原始记录 | 1549 | 真实台账 1490 + 锚点 59，未注入脏数据 |
+| 去重剔除 | 0 | 唯一键 `school_id + province + year`，保留首条 |
+| 目标缺失剔除 | 0 | `min_rank` 无缺失、无异常（位次 1013–301497） |
+| `plan_count` 填补 | 1549 | 分省计划数整列未采集，同校 / 全局均值为空后以常数 60 兜底，打 `plan_count_imputed` 标记 |
+| **清洗后入库** | **1549** | MongoDB 集合与导出数据集均为 1549 行 |
 
-面板范围：50 所院校 × 10 个省份 × 2019–2024 共 6 年。上表为接入真实锚点后 VM 重跑口径（2026-12-03）。
+面板范围：47 所院校；年份 2021、2022–2026（2021 仅深大锚点 10 条），无 2019/2020。年份分布：2021=10、2022=321、2023=325、2024=351、2025=422、2026=120。
 
-真实锚点：2024 年面板内 10 省的省级基线（批次线、考生规模）为公开真实值；`S001` 中山大学 2024 年 10 省、`S050` 深圳大学在 2021–2024 共 4 年 10 省、`S049` 广州大学在 2024 年 9 省（浙江缺省）的录取记录为真实值（往年年份只覆盖分数 / 位次，省级环境字段仍仿真），三校均按外部验证校留出，**不参与训练**。每省只取物理类 / 理工 / 综合改革一条主线口径，历史 / 文史 / 中外合作不纳入。来源与口径见 [`data-sources.md`](./data-sources.md)。
+锚点校：`S001` 中山大学 10 条、`S049` 广州大学 9 条、`S050` 深圳大学 40 条，均为公开渠道记录，按外部验证校留出，**不参与训练**。每省只取物理类 / 理工 / 综合改革一条主线口径，历史 / 文史 / 中外合作不纳入。来源与口径见 [`data-sources.md`](./data-sources.md)。
 
 ## 2. 交付物清单
 
@@ -48,11 +48,13 @@ A 模块链路已在 VM 内跑通并验证：
 
 | 文件 | 内容 | 给谁用 |
 | --- | --- | --- |
-| `data/raw/panel_raw.csv` | 原始面板（含脏数据，3030 行） | 留存备查 |
-| `data/raw/admission-raw.jsonl` | 逐条 JSON，Kafka 投递用（3030 条） | 留存备查 |
-| `data/processed/panel_clean.csv` | 清洗后面板表（2926 行） | B、C 离线读取首选 |
-| `data/processed/panel_from_mongo.csv` | 从 MongoDB 导出的面板表（2926 行） | B、C 核对库内数据 |
+| `data/raw/panel_raw.csv` | 回灌后面板原始表（1549 行，含追溯列） | 留存备查 |
+| `data/raw/admission-raw.jsonl` | 逐条 JSON，Kafka 投递用（1549 条） | 留存备查 |
+| `data/processed/panel_clean.csv` | 清洗后面板表（1549 行） | B、C 离线读取首选 |
+| `data/processed/panel_from_mongo.csv` | 从 MongoDB 导出的面板表（1549 行） | B、C 核对库内数据 |
 | `data/processed/panel_from_mongo.parquet` | 同上 Parquet 版本 | Spark / 平台读取 |
+
+> 注：`panel_clean.csv`、`panel_from_mongo.*`、`admission-raw.jsonl` 以 VM 实跑产物为准；仓库内副本在回传刷新前可能仍为旧仿真口径，以 `panel_raw.csv` 与本说明数字（1549）为准。
 
 ### 2.3 服务（VM 单机）
 
@@ -67,18 +69,18 @@ A 模块链路已在 VM 内跑通并验证：
 
 | 字段 | 含义 | 角色 | 备注 |
 | --- | --- | --- | --- |
-| `school_id` | 学校编号（S001–S050） | 标识 / 分组键 | 不直接入模 |
-| `school_name` | 学校名称占位 | 标识 | 不直接入模 |
+| `school_id` | 学校编号（47 校，`S001` 起） | 标识 / 分组键 | 不直接入模 |
+| `school_name` | 学校真实名称 | 标识 | 不直接入模 |
 | `province` | 省份 | 类别特征 | 待 B 编码 |
-| `year` | 录取年份（2019–2024） | 面板时间维 | 可作趋势特征 |
+| `year` | 录取年份（2021、2022–2026） | 面板时间维 | 可作趋势特征 |
 | `min_rank` | **录取最低位次（预测目标 y）** | 目标变量 | 越小越靠前；入库为浮点，入模前转整型 |
-| `min_score` | 录取最低分 | 展示换算 | 约定不入模 |
-| `plan_count` | 招生计划数 | 数值特征 | 缺失已填补，填补行见 `plan_count_imputed` |
-| `province_candidates` | 省份当年考生数 | 数值特征 | 仿真量级；2024 十省为真实基线（部分近似量级） |
-| `batch_line` | 批次控制线 | 数值特征 | 仿真量级；2024 十省为真实本科 / 一段线 |
-| `school_budget` | 学校年度预算（亿元） | 数值特征 | 仿真量级 |
-| `teacher_count` | 专任教师数（人） | 数值特征 | |
-| `student_count` | 在校生规模（人） | 数值特征 | |
+| `min_score` | 录取最低分 | 展示换算 | 约定不入模；部分行仅位次无分、留空 |
+| `plan_count` | 招生计划数 | 数值特征 | 整列未采集，常数 60 兜底填补，填补行见 `plan_count_imputed` |
+| `province_candidates` | 省份当年考生数 | 数值特征 | 仅 2024 十省真实基线（部分近似量级）；其余年份留空 |
+| `batch_line` | 批次控制线 | 数值特征 | 仅 2024 十省真实本科 / 一段线；其余年份留空 |
+| `school_budget` | 学校年度预算（亿元） | 数值特征 | 仅 6 校台账真值；其余留空 |
+| `teacher_count` | 专任教师数（人） | 数值特征 | 仅 6 校台账真值；其余留空 |
+| `student_count` | 在校生规模（人） | 数值特征 | 仅 6 校台账真值；其余留空 |
 | `category` | 院校层次（985 / 211 / 本科） | 类别特征 | 待 B 编码 |
 | `plan_count_imputed` | `plan_count` 是否被填补 | 标记字段 | `true` / `false`，便于追溯 |
 
@@ -121,8 +123,8 @@ pip install -r requirements.txt
 
 **上手清单：**
 
-1. 拉最新代码：`git pull origin main`，建议从 `main` 建自己的 `feature-b-spark-pca` 分支开发，完成后提 PR 给 A 合并，不要直接推 `main`。
-2. 离线读 `data/processed/panel_clean.csv`（2926 行）；Spark 场景可直接用 `panel_from_mongo.parquet`。
+1. 拉最新代码：`git pull origin feature-real-panel`，建议从该分支建自己的 `feature-b-spark-pca` 分支开发，完成后提 PR 给 A 合并，不要直接推 `main`。
+2. 离线读 `data/processed/panel_clean.csv`（1549 行）；Spark 场景可直接用 `panel_from_mongo.parquet`。
 3. 先做描述统计与分组对比（按 `category`、`province`、`year`），目标变量为 `min_rank`。
 4. 类别编码 `province`、`category`；数值特征标准化；相关性筛选；PCA 降维并输出方差解释；最后形成入模特征清单交 C。
 5. 字段口径、缺失与填补标记见 `data-dictionary.md`；依赖版本以 `requirements.txt` 为准，`pyspark` 落地时按需安装并核对版本。
@@ -132,7 +134,7 @@ pip install -r requirements.txt
 
 - 目标变量：`min_rank`；建议先做描述统计与分组对比（按 `category`、`province`、`year`）。
 - 面板为「学校 × 省份 × 年份」，做时间趋势或跨校对比时注意同一 `school_id` 的跨年份关联。
-- 外部验证校划分：当前院校为占位编号，可按 `school_id` 留出若干所学校（不参与训练）作为泛化验证集，具体留出比例由 B、C 商定。
+- 外部验证校划分：三锚点校 `S001 / S049 / S050` 已留出不参与训练；其余院校可再按 `school_id` 留出若干所作为泛化验证集，具体留出比例由 B、C 商定。
 - VM 内已有 Spark `spark-3.5.3-bin-hadoop3`；`requirements.txt` 暂锁 `pyspark==3.5.2`，版本兼容性由 B 落地时核对。
 
 ### 4.2 给 C（建模 / 平台 / 统稿）
@@ -143,7 +145,7 @@ pip install -r requirements.txt
 
 ## 5. 已知问题与局限（报告需如实说明）
 
-1. **仿真为主、少量真实锚点**：面板主体为课程演示用仿真数据，院校为编号占位；仅 2024 十省省级基线、中大 2024 十条、深大 2021–2024 四十条与广大 2024 年九条录取记录来自公开渠道（见 `data-sources.md`）。考生数、批次线、预算、师资 / 规模除锚点外按公开统计量级设基准，指标间保留合理相关关系后叠加随机扰动。报告与展示中需写明真实 / 仿真边界及这一假设与局限。
+1. **真实台账为主、部分字段留空**：面板主体为多省市高校真实录取台账（1490 条），三锚点校 59 条为公开渠道记录、留出不训练。校别特征（预算 / 师资 / 在校生）仅 6 校有真值，省级考生数 / 批次线仅 2024 十省有基线，其余年份与院校按口径留空、未做仿真填充；`plan_count` 分省计划数尚未采集，当前为常数 60 兜底占位。报告与展示中需如实写明这些覆盖边界与填补假设。
 2. **Kafka 投递方式**：VM 环境下纯 Python 生产者批量投递不稳定（发送超时），实际投递由 Kafka 自带命令行生产者（Java 客户端）完成；Python 侧保留数据生成、JSONL 序列化、消费与清洗逻辑。`kafka_producer.py` 作为 Python 生产者参考实现留存。
 3. **数值类型**：`min_rank` / `min_score` 入库为浮点，下游入模前转整型；`plan_count` 已为整型，`plan_count_imputed` 为布尔值。
 4. **环境约束**：VM 内存可用约 4.1 GB、磁盘剩余约 6.3 GB；Kafka 堆内存 512 MB，MongoDB 缓存 0.5 GB，避免再叠加重型服务。
@@ -157,8 +159,8 @@ pip install -r requirements.txt
 ```bash
 cd ~/admission-prediction
 
-# 1. 生成原始面板
-python -m src.collection.generate_panel_data
+# 1. 真实台账回灌面板
+python -m src.collection.build_real_panel
 # 2. CSV -> JSONL
 python -m src.collection.csv_to_jsonl
 # 3. 命令行生产者投递到 Kafka
@@ -194,5 +196,5 @@ python -m src.storage.export
 - [x] 新增 `build_real_panel.py`：以 `data/real/admission_real_extended.csv`（1490 条）为主体，并入三锚点校 59 条，输出真实面板 `data/raw/panel_raw.csv`，共 **1549 条 / 47 校**；年份口径 2022–2026，2021 仅保留深大锚点 10 条。
 - [x] 校别特征从 `school_features.csv` 回填（预算 / 师资 / 在校生）；台账取不到的留空，不做仿真填充，交 B 阶段定填补或删列。`plan_count` 台账未采集、整列留空，清洗环节同校均值（兜底常数 60）填补并打 `plan_count_imputed` 标记。
 - [x] 省级 `province_candidates` / `batch_line` 仅回填 2024 十省真实基线，其余年份留空；追溯列 `track / source_type / confidence / source_url` 原样保留。
-- [ ] **待 VM 离线跑通**：`clean_preprocess --source file` → `ingest` → `export`，回填真实口径下的去重 / 剔除 / 填补条数与 `panel_clean.csv`、`panel_from_mongo.*` 底表；Mac 侧仅完成脚本与产出结构校验，未装 pandas / Kafka / Mongo。
+- [x] **VM 链路已跑通（2026-12-05）**：离线 `clean_preprocess --source file` 与完整 Kafka 两条链路结果一致——去重 0、目标缺失剔除 0、`plan_count` 常数 60 兜底填补 1549、清洗后入库 **1549** 条；`panel_clean.csv`、`panel_from_mongo.csv/.parquet`、`admission-raw.jsonl` 均为 1549 口径。仓库内旧仿真底表待回传刷新（见任务清单）。
 - [ ] 特征策略（基准填充+标记 / 留空 / 删列）待拍板；台账剩余校别师资 / 在校生与分省计划数待补采。
