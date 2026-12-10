@@ -1,0 +1,21 @@
+{
+  "val": "6d2e2c80a888",
+  "test": "34baa47a4e92",
+  "rows": {
+    "val": 357,
+    "test": 59
+  },
+  "rows_with_budget": {
+    "val": 180,
+    "test": 50
+  },
+  "verified_against": "split_manifest.json",
+  "school_overlap": "none",
+  "train_rows": 1133,
+  "features_evaluated": [
+    "base",
+    "size",
+    "budg",
+    "full"
+  ]
+}
