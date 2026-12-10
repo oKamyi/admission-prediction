@@ -70,7 +70,7 @@ python -m src.storage.export                    # 7. 导出 CSV / Parquet
 ```
 
 > 调试时清洗端可绕开 Kafka 直读 CSV：`python -m src.collection.clean_preprocess --source file`。
-> 完整部署说明见 [`deploy/README.md`](./deploy/README.md)；链路统计与下游对接见 [`docs/handoff-a-to-bc.md`](./docs/handoff-a-to-bc.md)。
+> 完整部署说明见 [`deploy/README.md`](./deploy/README.md)；链路统计与下游对接见 [`docs/handoff-a-to-bc.md`](./docs/handoff-a-to-bc.md)。 B 的特征表、建模接口和复核输入见 [`docs/handoff-b-to-c.md`](./docs/handoff-b-to-c.md)。
 
 ### 3.4 服务连接约定（VM 单机）
 
