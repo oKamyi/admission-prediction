@@ -1,0 +1,193 @@
+{
+  "generated_by": "src/modeling/split_data.py",
+  "source_files": {
+    "train_pool": "src/analysis/results/features_train.csv",
+    "test": "src/analysis/results/features_external.csv",
+    "upstream_commit": "c896470"
+  },
+  "config": {
+    "val_schools_target": 10,
+    "cv_folds": 5,
+    "seed": 20261210,
+    "stratify_by": [
+      "category",
+      "year_pattern"
+    ],
+    "selection_rule": "层内按学校中位最低位次排序后等距抽取"
+  },
+  "label": "min_rank",
+  "keys": [
+    "school_id",
+    "province",
+    "year"
+  ],
+  "splits": {
+    "train": {
+      "rows": 1133,
+      "schools": 34,
+      "provinces": 10,
+      "years": [
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "rows_per_year": {
+        "2022": 233,
+        "2023": 238,
+        "2024": 244,
+        "2025": 324,
+        "2026": 94
+      },
+      "rows_by_category": {
+        "211": 554,
+        "本科": 457,
+        "985": 122
+      },
+      "median_min_rank": 33793.0,
+      "min_rank_q25": 19962.0,
+      "min_rank_q75": 54864.0
+    },
+    "val": {
+      "rows": 357,
+      "schools": 10,
+      "provinces": 10,
+      "years": [
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "rows_per_year": {
+        "2022": 78,
+        "2023": 77,
+        "2024": 78,
+        "2025": 98,
+        "2026": 26
+      },
+      "rows_by_category": {
+        "211": 138,
+        "本科": 126,
+        "985": 93
+      },
+      "median_min_rank": 28556.0,
+      "min_rank_q25": 12743.0,
+      "min_rank_q75": 56069.0
+    },
+    "test": {
+      "rows": 59,
+      "schools": 3,
+      "provinces": 10,
+      "years": [
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "rows_per_year": {
+        "2021": 10,
+        "2022": 10,
+        "2023": 10,
+        "2024": 29
+      },
+      "rows_by_category": {
+        "本科": 49,
+        "985": 10
+      },
+      "median_min_rank": 15670.0,
+      "min_rank_q25": 10253.0,
+      "min_rank_q75": 22868.5
+    }
+  },
+  "split_fingerprints": {
+    "train": "879782bac7b6",
+    "val": "6d2e2c80a888",
+    "test": "34baa47a4e92"
+  },
+  "stratum_allocation": {
+    "985|multi": {
+      "schools_total": 4,
+      "val_count": 2,
+      "val_schools": [
+        "S004",
+        "S005"
+      ],
+      "val_median_min_rank": [
+        4143,
+        9714
+      ]
+    },
+    "985|single": {
+      "schools_total": 5,
+      "val_count": 1,
+      "val_schools": [
+        "S007"
+      ],
+      "val_median_min_rank": [
+        10701
+      ]
+    },
+    "211|multi": {
+      "schools_total": 15,
+      "val_count": 3,
+      "val_schools": [
+        "S013",
+        "S012",
+        "S023"
+      ],
+      "val_median_min_rank": [
+        19693,
+        26964,
+        42749
+      ]
+    },
+    "211|single": {
+      "schools_total": 5,
+      "val_count": 1,
+      "val_schools": [
+        "S030"
+      ],
+      "val_median_min_rank": [
+        33884
+      ]
+    },
+    "本科|multi": {
+      "schools_total": 15,
+      "val_count": 3,
+      "val_schools": [
+        "S031",
+        "S037",
+        "S045"
+      ],
+      "val_median_min_rank": [
+        46132,
+        62617,
+        87761
+      ]
+    }
+  },
+  "val_school_ids": [
+    "S004",
+    "S005",
+    "S007",
+    "S012",
+    "S013",
+    "S023",
+    "S030",
+    "S031",
+    "S037",
+    "S045"
+  ],
+  "test_school_ids": [
+    "S001",
+    "S049",
+    "S050"
+  ],
+  "notes": [
+    "测试集三校（中大/广大/深大）全程不参与预处理拟合、特征筛选与调参。",
+    "标准化与 PCA 只能用 train.csv 拟合，val / test 只做 transform。",
+    "调参请在训练校内部按 cv_fold 做分组交叉验证，验证集只用于最终选模型。"
+  ]
+}
