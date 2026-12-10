@@ -185,6 +185,27 @@
     "S049",
     "S050"
   ],
+  "panel_cross_check": {
+    "checked": true,
+    "panel_rows": 1549,
+    "panel_external_rows": 59,
+    "panel_train_rows": 1490,
+    "export_external_rows": 59,
+    "export_train_rows": 1490,
+    "export_external_years": [
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "panel_external_years": [
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "stale": false
+  },
   "notes": [
     "测试集三校（中大/广大/深大）全程不参与预处理拟合、特征筛选与调参。",
     "标准化与 PCA 只能用 train.csv 拟合，val / test 只做 transform。",

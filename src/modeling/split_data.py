@@ -32,6 +32,7 @@ import pandas as pd
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FEATURES_DIR = REPO_ROOT / "src" / "analysis" / "results"
 DEFAULT_OUT = REPO_ROOT / "src" / "modeling" / "results" / "splits"
+PANEL_PATH = REPO_ROOT / "data" / "processed" / "panel_from_mongo.csv"
 
 CATEGORY_ORDER = ["985", "211", "本科"]
 
@@ -181,6 +182,35 @@ def _fingerprint(df: pd.DataFrame) -> str:
     return hashlib.sha256(blob).hexdigest()[:12]
 
 
+def _panel_cross_check(train_pool: pd.DataFrame, test: pd.DataFrame) -> dict:
+    """用 A 的面板表核对 B 的特征导出是否滞后。
+
+    A 补采数据后，仓库里的 panel 会先更新，B 的 features_*.csv 需要重跑才跟上。
+    这里只比对行数，不改任何数据：一旦两侧不一致，说明本次划分是基于旧导出的。
+    """
+    if not PANEL_PATH.exists():
+        return {"checked": False, "reason": f"未找到 {PANEL_PATH.name}"}
+
+    panel = pd.read_csv(
+        PANEL_PATH, usecols=["school_id", "year", "province", "min_rank"], encoding="utf-8-sig"
+    )
+    anchors = set(test["school_id"].unique())
+    panel_ext = panel[panel["school_id"].isin(anchors)]
+    panel_train = panel[~panel["school_id"].isin(anchors)]
+
+    return {
+        "checked": True,
+        "panel_rows": int(len(panel)),
+        "panel_external_rows": int(len(panel_ext)),
+        "panel_train_rows": int(len(panel_train)),
+        "export_external_rows": int(len(test)),
+        "export_train_rows": int(len(train_pool)),
+        "export_external_years": sorted(int(y) for y in test["year"].unique()),
+        "panel_external_years": sorted(int(y) for y in panel_ext["year"].unique()),
+        "stale": bool(len(panel_ext) != len(test) or len(panel_train) != len(train_pool)),
+    }
+
+
 def _describe(df: pd.DataFrame, label: str) -> dict:
     return {
         "rows": int(len(df)),
@@ -205,6 +235,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     train_pool, test = _load_inputs(args.features_dir)
+    panel_check = _panel_cross_check(train_pool, test)
     schools = _school_table(train_pool)
 
     val_ids, alloc_detail = _assign_val(schools, args.val_size)
@@ -269,6 +300,7 @@ def main(argv: list[str] | None = None) -> int:
         "stratum_allocation": alloc_detail,
         "val_school_ids": sorted(val_ids),
         "test_school_ids": sorted(test["school_id"].unique().tolist()),
+        "panel_cross_check": panel_check,
         "notes": [
             "测试集三校（中大/广大/深大）全程不参与预处理拟合、特征筛选与调参。",
             "标准化与 PCA 只能用 train.csv 拟合，val / test 只做 transform。",
@@ -289,6 +321,21 @@ def main(argv: list[str] | None = None) -> int:
             f"年份 {info['years']} | 中位位次 {info['median_min_rank']:.0f} "
             f"[{info['min_rank_q25']:.0f}, {info['min_rank_q75']:.0f}]"
         )
+    if panel_check.get("stale"):
+        print("!" * 76)
+        print("! 警告：B 的特征导出与 A 的面板表行数不一致，本次划分基于旧导出。")
+        print(
+            f"!   外部：面板 {panel_check['panel_external_rows']} 行"
+            f"（年份 {panel_check['panel_external_years']}）"
+            f" vs 导出 {panel_check['export_external_rows']} 行"
+            f"（年份 {panel_check['export_external_years']}）"
+        )
+        print(
+            f"!   训练：面板 {panel_check['panel_train_rows']} 行"
+            f" vs 导出 {panel_check['export_train_rows']} 行"
+        )
+        print("!   处理：待 A 的数据合入 main 后，请 B 重跑 panel_analysis 导出，再重跑本脚本。")
+        print("!" * 76)
     print("-" * 76)
     print("分层明细：")
     for key, val in alloc_detail.items():
