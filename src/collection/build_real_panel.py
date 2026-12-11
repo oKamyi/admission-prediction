@@ -126,8 +126,8 @@ def anchor_records() -> list[dict]:
                 "track": rec.get("track", ""),
                 "min_score": _to_int(rec.get("min_score", "")),
                 "min_rank": _to_int(rec.get("min_rank", "")),
-                "source_type": ANCHOR_SOURCE_TYPE,
-                "confidence": ANCHOR_CONFIDENCE,
+                "source_type": rec.get("source_type") or ANCHOR_SOURCE_TYPE,
+                "confidence": rec.get("confidence") or ANCHOR_CONFIDENCE,
                 "source_url": rec.get("source_url", ""),
             }
         )
@@ -221,10 +221,16 @@ def main() -> None:
     write_panel(rows, out_path)
 
     n_schools = len({r["school_id"] for r in rows})
-    n_anchors = sum(1 for r in rows if r["source_type"] == ANCHOR_SOURCE_TYPE)
+    anchor_schools = {"S001", "S049", "S050"}
+    n_anchors = sum(1 for r in rows if r["school_id"] in anchor_schools)
+    n_proxy = sum(
+        1 for r in rows
+        if r["school_id"] in anchor_schools and r["confidence"] == "较高"
+    )
     n_missing_rank = sum(1 for r in rows if not r["min_rank"])
     print(f"[build_real_panel] 面板记录: {len(rows)} 条  院校: {n_schools} 所")
-    print(f"[build_real_panel] 锚点校记录: {n_anchors} 条（外部验证留出，不参与训练）")
+    print(f"[build_real_panel] 锚点校记录: {n_anchors} 条（外部验证留出，不参与训练；"
+          f"其中第三方代理 {n_proxy} 条）")
     print(f"[build_real_panel] 位次缺失行: {n_missing_rank} 条（清洗环节剔除）")
     n_plan = sum(1 for r in rows if r["plan_count"])
     print(f"[build_real_panel] 计划数有值行: {n_plan} 条（其余留空交清洗兜底）")
