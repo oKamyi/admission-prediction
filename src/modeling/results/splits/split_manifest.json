@@ -187,8 +187,8 @@
   ],
   "panel_cross_check": {
     "checked": true,
-    "panel_rows": 1549,
-    "panel_external_rows": 59,
+    "panel_rows": 1559,
+    "panel_external_rows": 69,
     "panel_train_rows": 1490,
     "export_external_rows": 59,
     "export_train_rows": 1490,
@@ -202,9 +202,10 @@
       2021,
       2022,
       2023,
-      2024
+      2024,
+      2025
     ],
-    "stale": false
+    "stale": true
   },
   "notes": [
     "测试集三校（中大/广大/深大）全程不参与预处理拟合、特征筛选与调参。",
