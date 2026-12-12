@@ -48,7 +48,13 @@ RAW_FIELDS = [
     "avg_score",
     "avg_rank",
     "plan_count",
-    "province_candidates",
+    # 旧 province_candidates 已改名 province_segment_count：口径混杂（科类分数段
+    # 累计/物理类考生数/夏季参考约数），仅存档备查，禁止入模。
+    "province_segment_count",
+    # 高考报名总数（含春季/对口/高职单招）与夏季统一高考参考人数，严格分口径，
+    # 取不到留空、不估算。
+    "candidates_total",
+    "candidates_summer",
     "batch_line",
     "school_budget",
     "teacher_count",

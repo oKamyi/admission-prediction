@@ -76,8 +76,10 @@ A 模块链路已在 VM 内跑通并验证：
 | `min_rank` | **录取最低位次（预测目标 y）** | 目标变量 | 越小越靠前；入库为浮点，入模前转整型 |
 | `min_score` | 录取最低分 | 展示换算 | 约定不入模；部分行仅位次无分、留空 |
 | `plan_count` | 招生计划数 | 数值特征 | 粤鲁浙部分省年为真值，其余缺失兜底；填补行见 `plan_count_imputed` |
-| `province_candidates` | 省份当年考生数 | 数值特征 | 仅 2024 十省真实基线（部分近似量级）；其余年份留空 |
-| `batch_line` | 批次控制线 | 数值特征 | 仅 2024 十省真实本科 / 一段线；其余年份留空 |
+| `province_segment_count` | 旧省份考生数存档（原 `province_candidates`，2026-12-12 改名） | 数值（仅存档） | 仅 2024 十省，口径混杂（科类分段累计 / 物理类考生 / 夏季约数），**禁止入模**；其余年份不回填 |
+| `candidates_total` | 高考报名总数（原则上含春季 / 对口 / 高职单招） | 数值特征 | 2022–2025 部分省年官方值，取不到留空、不估算、不反推 |
+| `candidates_summer` | 夏季统一高考 / 普通高考实际参考人数 | 数值特征 | 2022–2025 部分省年官方值（个别为报名 / 编场口径，已在台账 note 标注），取不到留空 |
+| `batch_line` | 批次控制线（物理 / 理科本科线，浙江为一段线） | 数值特征 | 2022–2025 大部分省年已采（2024 十省齐全）；2021 / 2026 留空 |
 | `school_budget` | 学校年度预算（亿元） | 数值特征 | 22 校台账真值；其余 25 校留空（取部门预算/决算本年收入合计折亿元） |
 | `teacher_count` | 专任教师数（人） | 数值特征 | 47 校台账真值全覆盖（部分概数，口径见台账备注） |
 | `student_count` | 在校生规模（人） | 数值特征 | 47 校台账真值全覆盖（全日制口径，含否留学生见备注） |
@@ -146,7 +148,7 @@ pip install -r requirements.txt
 
 ## 5. 已知问题与局限（报告需如实说明）
 
-1. **真实台账为主、部分字段留空**：面板主体为多省市高校真实录取台账（1490 条），三锚点校 raw 共 114 条（其中 31 条为第三方代理，见 `data-sources.md` §2C/§2D）、留出不训练。校别特征中**专任教师 / 在校生 47 校已全覆盖**，**预算仅 22 校有真值、25 校留空**；省级考生数 / 批次线仅 2024 十省有基线，其余年份与院校按口径留空、未做仿真填充；`plan_count` 仅粤鲁浙部分省年有真值（370 行），其余 1234 行为同校 / 全局均值或常数 60 兜底占位（含外部 114 条）。报告与展示中需如实写明这些覆盖边界、代理来源与填补假设；2026 年河南 / 四川锚点因口径存疑留空，不得用第三方聚合值估算填充。
+1. **真实台账为主、部分字段留空**：面板主体为多省市高校真实录取台账（1490 条），三锚点校 raw 共 114 条（其中 31 条为第三方代理，见 `data-sources.md` §2C/§2D）、留出不训练。校别特征中**专任教师 / 在校生 47 校已全覆盖**，**预算仅 22 校有真值、25 校留空**；省级考生数 / 批次线已按 Issue #10 第二步部分回灌 2022–2025（旧 `province_candidates` 改名 `province_segment_count` 仅存档禁入模，新增 `candidates_total` / `candidates_summer`，取不到留空，详见 `data-sources.md` §3 与本文件 §7.5），其余年份与院校按口径留空、未做仿真填充；`plan_count` 仅粤鲁浙部分省年有真值（370 行），其余 1234 行为同校 / 全局均值或常数 60 兜底占位（含外部 114 条）。报告与展示中需如实写明这些覆盖边界、代理来源与填补假设；2026 年河南 / 四川锚点因口径存疑留空，不得用第三方聚合值估算填充。
 2. **Kafka 投递方式**：VM 环境下纯 Python 生产者批量投递不稳定（发送超时），实际投递由 Kafka 自带命令行生产者（Java 客户端）完成；Python 侧保留数据生成、JSONL 序列化、消费与清洗逻辑。`kafka_producer.py` 作为 Python 生产者参考实现留存。
 3. **数值类型**：`min_rank` / `min_score` 入库为浮点，下游入模前转整型；`plan_count` 已为整型，`plan_count_imputed` 为布尔值。
 4. **环境约束**：VM 内存可用约 4.1 GB、磁盘剩余约 6.3 GB；Kafka 堆内存 512 MB，MongoDB 缓存 0.5 GB，避免再叠加重型服务。
@@ -196,7 +198,7 @@ python -m src.storage.export
 
 - [x] 新增 `build_real_panel.py`：以 `data/real/admission_real_extended.csv`（1490 条）为主体，并入三锚点校 59 条，输出真实面板 `data/raw/panel_raw.csv`，共 **1549 条 / 47 校**；年份口径 2022–2026，2021 仅保留深大锚点 10 条。
 - [x] 校别特征从 `school_features.csv` 回填（预算 / 师资 / 在校生）；台账取不到的留空，不做仿真填充。特征策略已定（2026-12-05）：留空交 B 插补，A 不基准填充、不删列。`plan_count` 首批已从粤鲁浙投档表采真值入 `plan_count_map.csv`（370 行）；其余留空，清洗环节同校均值（兜底常数 60）填补，仅缺失行打 `plan_count_imputed` 标记。
-- [x] 省级 `province_candidates` / `batch_line` 仅回填 2024 十省真实基线，其余年份留空；追溯列 `track / source_type / confidence / source_url` 原样保留。
+- [x] 2024 十省省级基线已回填；2026-12-12 起旧 `province_candidates` 改名 `province_segment_count`（口径混杂、仅存档禁入模），并新增 `candidates_total` / `candidates_summer`，2022–2025 部分省年回灌、取不到留空（见 §7.5、`data-sources.md` §3）；追溯列 `track / source_type / confidence / source_url / is_proxy` 原样保留（`is_proxy` 为外部第三方代理显式标记，见 §7.5）。
 - [x] **VM 链路已跑通并两次刷新**：2026-12-05 首次跑通离线 file 与完整 Kafka 两条链路；2026-12-06 按最新校别台账与分省计划数映射重跑完整 Kafka 链路——去重 0、目标缺失剔除 0、`plan_count` 真值 370 行 / 缺失兜底 1179 行、清洗后入库 **1549** 条；`panel_clean.csv`、`panel_from_mongo.csv/.parquet`、`admission-raw.jsonl` 已按本次 VM 实跑结果回传仓库，均为 1549 口径。
 - [x] 特征策略已定（2026-12-05）：校别 / 省级缺失字段**留空交 B 插补**，A 不基准填充、不删列。
 - [x] 47 校专任教师 / 在校生已回填台账（2026-12-05 扩采；部分为官网概数，口径、年份与来源见 `school_features.csv` 备注）。
@@ -229,3 +231,14 @@ python -m src.storage.export
 - [x] `data-sources.md`、`data-dictionary.md`、本文件已按 1604 / 114 / 31 回填。
 - [x] 本轮改动已本地提交（不 push）；[ ] push / 开 PR / 合并 `main` 需用户显式确认。合并后通知 B 按 114 条重跑分析 / 验证 / PCA，C 重跑划分（训练 1490 不变，train / val 指纹应不变；外部 test 条数随划分变化，以 C 实跑为准）。
 - [ ] 后续：豫 / 川 2026 待省考试院本科批投档表或学校分专业数据；广大河南先确认是否中外合作单列、中大河南确认是否含护理 / 中法核，再决定是否入库。
+
+### 7.5 Issue #10 第二步：考生数 / 批次线分口径回灌、schema 改名与 is_proxy 标记（2026-12-12，VM 已重跑）
+
+- [x] 按 C 在 Issue #10 的拍板（方案①）：旧 `province_candidates` 物理改名为 `province_segment_count`，2024 十省旧值保留、不清空不删；`data-dictionary.md` 写死"口径混杂（科类分数段累计 / 物理类考生数 / 夏季参考约数三类），仅存档备查、禁止入模"。新增 `candidates_total`（高考报名总数，原则上含春季 / 对口 / 高职单招）与 `candidates_summer`（夏季统一高考 / 普通高考实际参考），严格分口径，取不到留空、不估算、不反推、不跨口径顶替。
+- [x] 新增台账 `data/real/province_exam_stats.csv`（17 列，含 total / summer / batch 各自 note 与 source_url、segment_note）；`build_real_panel.py` 改为按 (省, 年) 从该台账回灌，`config.RAW_FIELDS`、`clean_preprocess.NUMERIC_COLS` 同步；旧 `real_anchors.REAL_PROVINCE_BASELINES` 保留，仅供已弃用的 `generate_panel_data.py` 备查。
+- [x] 覆盖（十省 × 四年，有值省数）：batch 2022/23/24/25 = 10/6/10/9；total = 3/5/6/6；summer = 3/3/4/4。三层口径最完整的是山东（报名 / 夏季报名 / 实考）、湖南（报名 / 统考 / 普通实考）、四川（报考 / 统考）、安徽（全口径 / 实考）；江苏、浙江仅总报名（含单独考试），广东仅夏季口径（含春季的全口径 total 留空），湖北"参加高考"为普通 + 技能合计、2025 的 39.15 万为普通高考报名而非严格实考，均已在 note 标注。留空清单与原因见 `data-sources.md` §3.2。
+- [x] 本地 build：仍 1604 行 / 47 校、外部 114、训练主表 1490 不变；`panel_raw.csv` MD5 `83128b4782ef7892fbdc5ec0f5081140`（全量行中非空：segment 351、total 736、summer 526、batch 1268）。
+- [x] **VM 已在 schema 变更后清库重跑**（删 Mongo 旧 1604、重建 `admission-raw` topic，offset 1604）：clean 1604（去重 0、目标缺失 0、plan 兜底 1234），clean 列含 `province_segment_count`/`candidates_total`/`candidates_summer`/`batch_line` 且无旧 `province_candidates`，非空分别为 351 / 736 / 526 / 1268；ingest 1604、CRUD 残留 0；export CSV / Parquet 均 1604。产物 MD5：`panel_raw.csv` `83128b4782ef7892fbdc5ec0f5081140`、`admission-raw.jsonl` `6e7e481b4ff1a35e91d32a684af8e12f`、`panel_clean.csv` `db7dc45bd71c15965cfb605d3780df92`、`panel_from_mongo.csv` `12f122be3c840cb0aec11de95f5fb76d`、`panel_from_mongo.parquet` `c9ee24196576ece02214bee478513c09`，已回传 Mac 仓库。B、C 拉取后需重新 clean 与重跑。
+- [x] **is_proxy 显式标记（2026-12-12 追加，按 C 建议）**：新增派生追溯列 `is_proxy`（`build_real_panel.py` 输出；JSONL 为原生布尔，clean / Mongo / export 均透传，CSV 中为 `True`/`False`）。仅外部三校 `S001`/`S049`/`S050` 且 `source_type` 含"第三方"时为 `True`，恰好 **31 条**（S001=16、S049=15；S050 全为官方来源故 0）；主表自身的第三方采集来源（如掌上高考，973 行）一律 `False`，避免把"主表采集来源"误当成"外部推算代理"。`confidence=较高` 仍保留，但全表有 1005 行（含主表第三方采集），不再作为代理的唯一判据；B、C 可直接按 `is_proxy` 分组统计代理样本，报告中代理与官方锚点分开陈述。VM 清 Mongo、重建 `admission-raw` topic 后全链路重跑，规模与统计不变（1604 / 外部 114 / 训练 1490；segment 351、total 736、summer 526、batch 1268）。新产物 MD5：raw `77560f18ec6932811e128c1645fbdeef`、jsonl `abb48f314a4aa236fe3ea754cfa095f3`、clean `acde94cbd41e32e52551a0f1bebc977d`、mongo csv `b141ed3138206eed21da9b5053c37e12`、parquet `3a8f1bca646f189d9016140a128e14cf`，已回传 Mac 仓库。
+- [ ] **B 适配（重要）**：`src/analysis/panel_analysis.py` 的 `AUDIT_NUMERIC` 仍硬编码 `province_candidates`（约第 22 行），列改名后 Spark `read_panel` 的 `withColumn(name, F.col(name).cast("double"))` 会因缺列报错。请 B 将其替换为 `candidates_total` / `candidates_summer`（或从审计特征中移除）；`province_segment_count` 按 C 要求禁止入模，不要加入相关性 / 特征。A 未擅自改动 B 的分析脚本。
+- [ ] C 此前对 114 推送 / PR 的要求仍待与 B、C 协调并由用户确认：①建议 B 先按 69 重导 `features_external.csv`、C 存档 69 外部评估后再合 114，避免 B 白做；②"代理"已明确为第三方平台转载的真实投档值（非本校 / 同类校推算），并已落地显式 `is_proxy` 列（见上一条；`confidence=较高` 保留但不再作为唯一判据）；③PR 描述写清 69→114 新增 45 条的校 / 年 / 条数 / 代理数。
