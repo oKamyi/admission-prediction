@@ -3,8 +3,11 @@
 清洗口径（与 docs/data-dictionary.md 一致）：
 - 去重：以 school_id + province + year 为唯一键，保留首条；
 - 异常值：min_rank <= 0 或 > 1,000,000 视为异常，置为缺失；
-- 缺失值：目标变量 min_rank 缺失的行直接剔除；plan_count 缺失按同校往年
-  均值（兜底全局均值）填补，并打 plan_count_imputed 标记；
+- 缺失值：目标变量 min_rank 缺失的行直接剔除；plan_count 缺失一律留空
+  （null），不再做同校均值 / 全局均值 / 常数兜底（C 2026-12-13 Issue#12
+  要求：跨省同校均值会抹平省×年差异，全局常数 735 会给外部留出集注入
+  假特征）；plan_count_imputed 保留为追溯标记：True=该格无真值（旧链路
+  会被均值兜底），False=有真值；
 - 类别编码、标准化留到分析环节（B）处理，本脚本不做。
 
 用法：
@@ -85,19 +88,17 @@ def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     df = df.dropna(subset=["min_rank"]).copy()
     stats["target_missing_dropped"] = before - len(df)
 
-    # 4) plan_count 缺失 → 同校均值填补，打标记
-    df["plan_count_imputed"] = False
-    missing = df["plan_count"].isna()
-    group_mean = df.groupby("school_id")["plan_count"].transform("mean")
-    global_mean = df["plan_count"].mean()
-    # 计划数部分省年已采真值（粤鲁浙，见 plan_count_map.csv）；仅缺失行兜底。
-    # 同校 / 全局均值均为空时，用基准常数 60 兜底，避免 NaN 无法转整型；
-    # 兜底行打 imputed 标记，仅作占位，供下游 B 阶段复核或删列。
-    fallback_plan = float(global_mean) if pd.notna(global_mean) else 60.0
-    df["plan_count"] = df["plan_count"].fillna(group_mean).fillna(global_mean).fillna(fallback_plan)
-    df.loc[missing, "plan_count_imputed"] = True
-    df["plan_count"] = df["plan_count"].round().astype(int)
-    stats["plan_count_imputed"] = int(missing.sum())
+    # 4) plan_count 缺失不再插补（C 2026-12-13 Issue#12）：
+    #    有真值保留；缺失留空（可空整型 Int64，CSV 写出为空、JSON/Mongo 为 null）。
+    #    plan_count_imputed 保留为追溯标记：True=无真值（旧链路会被兜底），
+    #    False=有真值。下游 panel_analysis 以 imputed==False 统计观测数，语义不变。
+    missing_plan = df["plan_count"].isna()
+    df["plan_count_imputed"] = missing_plan
+    df["plan_count"] = df["plan_count"].astype("Int64")
+    stats["plan_count_observed"] = int((~missing_plan).sum())
+    stats["plan_count_missing"] = int(missing_plan.sum())
+    # 兼容旧日志键名：此处数值表示“无真值、未插补”的行数
+    stats["plan_count_imputed"] = int(missing_plan.sum())
 
     stats["clean_rows"] = len(df)
     return df.reset_index(drop=True), stats

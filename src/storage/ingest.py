@@ -26,6 +26,12 @@ def main() -> None:
 
     upserted = 0
     for record in records:
+        # pandas NaN/NaT 不能直接入库，统一转 None（MongoDB null）；
+        # 标量字段（str/int/bool）不受影响。
+        record = {
+            k: (None if pd.isna(v) else v)
+            for k, v in record.items()
+        }
         query = {key: record[key] for key in UNIQUE_KEYS}
         coll.update_one(query, {"$set": record}, upsert=True)
         upserted += 1
