@@ -8,9 +8,16 @@
   文史类、中外合作办学等其他类别不纳入面板。
 - 真实院校样本为中山大学（S001，985）、深圳大学（S050，本科）、广州大学
   （S049，本科），均按外部验证校留出，不参与训练。
-- 深大记录覆盖 2021–2025 共 5 年、面板内 10 省；中大、广大仅登记 2024 年
-  （2025 年因官方动态页 / 省外分专业表未可靠取得，按“取不到留空”暂不登记）。
-  广大 2024 年在浙江无普通类招生计划，该省锚点缺省、保留仿真。省级基线（批次线、
+- 深大记录覆盖 2021–2026 共 6 年、面板内 10 省；中大、广大登记 2024、2025 两年，
+  2026 年广东为省考试院物理投档表（官方/精确），并补入鲁/苏/皖/鄂/湘/冀/浙 7 省
+  第三方专业组投档代理值（掌上高考 / 本地宝 / 省招办转载，confidence=较高；为专业组
+  投档最低，与学校分专业录取最低可能有 1–3 分差异，待省考试院投档表复核）。2025 年
+  广东取省考试院物理投档表，其余省为高考直通车转载的学校分专业录取最低；广大浙江
+  2025 无普通类招生而缺省，2026 年为新增招生省。河南、四川 2026 年因第三方聚合值
+  无法排除中外合作 / 护理等单列组、且缺可靠的分数-位次配对，暂留空（候选值与疑点
+  见 docs/data-sources.md“待补 / 存疑”）。河南、四川自 2025 年起进入新高考，科类由
+  理工改为物理类；2024 年及以前仍为理工。
+- 广大 2024 年在浙江无普通类招生计划，该省锚点缺省、保留仿真。省级基线（批次线、
   考生规模）目前仅登记 2024 年，其余年份省级环境字段仍为仿真量级。
 - 锚点取值、来源链接与检索日期在 docs/data-sources.md 中逐条登记。
 """
@@ -81,7 +88,7 @@ REAL_PROVINCE_BASELINES: dict[tuple[str, int], dict] = {
         "province_candidates": 382902,
         "track": "物理类",
         "source": "河北省教育考试院 2024 物理科目组合本科线与一分一档表",
-        "source_url": "http://www.hebeea.edu.cn/c/2024-06-24/488736.html",
+        "source_url": "http://www.hebeea.edu.cn/c/2024-06/24/488736.html",
     },
     ("安徽", 2024): {
         "batch_line": 465,
@@ -125,13 +132,37 @@ _SZU_2025_GD = "https://zs.szu.edu.cn/info/1153/2985.htm"
 _SZU_2025_SD = "https://zs.szu.edu.cn/info/1153/2968.htm"
 _SZU_2025_ZJ = "https://zs.szu.edu.cn/info/1153/2960.htm"
 _SZU_2025_JS = "https://zs.szu.edu.cn/info/1153/2976.htm"
+# 2026：十省均取招生网分省页普通类主行（页面为多年表，按 2026 行取值）。
+# 四川 586/32099、湖南 605/16048 等单列特殊类型（中外合作 / 专项等）不纳入。
+_SZU_2026_GD = "https://zs.szu.edu.cn/info/1153/2985.htm"
+_SZU_2026_SD = "https://zs.szu.edu.cn/info/1153/2968.htm"
+_SZU_2026_HN = "https://zs.szu.edu.cn/info/1153/2979.htm"
+_SZU_2026_SC = "https://zs.szu.edu.cn/info/1153/2965.htm"
+_SZU_2026_HUN = "https://zs.szu.edu.cn/info/1153/2977.htm"
+_SZU_2026_HB = "https://zs.szu.edu.cn/info/1153/2978.htm"
+_SZU_2026_JS = "https://zs.szu.edu.cn/info/1153/2976.htm"
+_SZU_2026_ZJ = "https://zs.szu.edu.cn/info/1153/2960.htm"
+_SZU_2026_HEB = "https://zs.szu.edu.cn/info/1153/2981.htm"
+_SZU_2026_AH = "https://zs.szu.edu.cn/info/1153/2990.htm"
 
 _SZU_BY_YEAR: dict[int, list[tuple[str, str, int, int, str]]] = {
+    2026: [
+        ("广东", "物理类", 593, 37316, _SZU_2026_GD),
+        ("山东", "综合改革", 599, 30193, _SZU_2026_SD),
+        ("河南", "物理类", 621, 16509, _SZU_2026_HN),
+        ("四川", "物理类", 605, 18361, _SZU_2026_SC),
+        ("湖南", "物理类", 622, 9605, _SZU_2026_HUN),
+        ("湖北", "物理类", 625, 11287, _SZU_2026_HB),
+        ("江苏", "物理类", 621, 18695, _SZU_2026_JS),
+        ("浙江", "综合改革", 634, 21972, _SZU_2026_ZJ),
+        ("河北", "物理类", 608, 22889, _SZU_2026_HEB),
+        ("安徽", "物理类", 605, 25487, _SZU_2026_AH),
+    ],
     2025: [
         ("广东", "物理类", 594, 31703, _SZU_2025_GD),
         ("山东", "综合改革", 599, 25062, _SZU_2025_SD),
-        ("河南", "理工", 637, 13942, _SZU_2025_PDF),
-        ("四川", "理工", 611, 16681, _SZU_2025_PDF),
+        ("河南", "物理类", 637, 13942, _SZU_2025_PDF),  # 2025 起新高考，物理类
+        ("四川", "物理类", 611, 16681, _SZU_2025_PDF),  # 2025 起新高考，物理类
         ("湖南", "物理类", 611, 11152, _SZU_2025_PDF),
         ("湖北", "物理类", 607, 11108, _SZU_2025_PDF),
         ("江苏", "物理类", 623, 16380, _SZU_2025_JS),
@@ -183,7 +214,7 @@ _SZU_BY_YEAR: dict[int, list[tuple[str, str, int, int, str]]] = {
         ("湖南", "物理类", 609, 8904, _SZU_2021_PAGE),
         ("湖北", "物理类", 618, 9892, _SZU_2021_PAGE),
         ("江苏", "物理类", 583, 15484, _SZU_2021_PAGE),
-        ("浙江", "综合改革", 627, 19682, _SZU_2021_ZJ),
+        ("浙江", "综合改革", 627, 19682, _SZU_2021_PAGE),
         ("河北", "物理类", 603, 12248, _SZU_2021_PAGE),
         ("安徽", "物理类", 602, 13368, _SZU_2021_PAGE),
     ],
@@ -206,6 +237,56 @@ _GZHU_2024: list[tuple[str, str, int, int, str]] = [
     ("安徽", "物理类", 585, 35375, _GZHU_2024_OUT),
 ]
 
+# 2025：广东取省考试院物理投档表（普通专业组最低；国际班 / 中外合作 / 地方专项 /
+# 教师专项均单列排除）；其余省为高考直通车转载的学校官方分专业录取最低（代理口径，
+# confidence=较高），与省考试院专业组投档线可能有 1–3 分差异。浙江 2025 无普通类
+# 招生，缺省不登记。
+_GD_2025_PHYS_PDF = "https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf"
+_GD_2026_PHYS_PDF = "https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf"
+_GZHU_2025_ZTC = "https://app.gaokaozhitongche.com/newsguide/h/0g6dQk5N"
+_GRADE_OFFICIAL = "official"
+_GRADE_PROXY = "proxy"
+# 2026 外省：掌上高考 / 本地宝 / 省招办转载的“专业组投档最低”代理值（区别于 2025
+# 高考直通车的“分专业录取最低”），confidence 同样为较高，但口径差异需在文档说明。
+_GRADE_PROXY_GK = "proxy_gk"
+_GZHU_2025: list[tuple[str, str, int, int, str, str]] = [
+    ("广东", "物理类", 557, 71501, _GD_2025_PHYS_PDF, _GRADE_OFFICIAL),
+    ("山东", "综合改革", 566, 59152, _GZHU_2025_ZTC, _GRADE_PROXY),
+    ("河南", "物理类", 617, 28989, _GZHU_2025_ZTC, _GRADE_PROXY),
+    ("四川", "物理类", 595, 26637, _GZHU_2025_ZTC, _GRADE_PROXY),
+    ("湖南", "物理类", 571, 30892, _GZHU_2025_ZTC, _GRADE_PROXY),
+    ("湖北", "物理类", 574, 27750, _GZHU_2025_ZTC, _GRADE_PROXY),
+    ("江苏", "物理类", 583, 51945, _GZHU_2025_ZTC, _GRADE_PROXY),
+    ("河北", "物理类", 581, 43929, _GZHU_2025_ZTC, _GRADE_PROXY),
+    ("安徽", "物理类", 580, 41859, _GZHU_2025_ZTC, _GRADE_PROXY),
+]
+# 2026：广东取考试院物理投档表 216 组（559/79622；建筑/城规/行管等，国际班、地方
+# 专项、教师专项排除）。外省为第三方专业组投档代理值（见各条备注）。河南第三方聚合
+# 最低 561/46342 与 2025 普通类 617/28989 严重背离、疑似中外合作/高收费单列组，四川
+# 未取得可靠分数-位次配对，均暂不入库，候选见 docs/data-sources.md。
+_GZHU_2026_GK = "https://www.gaokao.cn/zd/73707"
+_GZHU_2026_JS_BDB = ("http://nj.bendibao.com/edu/toudangfenshuxian/school.php"
+                     "?id=1944&year=2026")
+_GZHU_2026: list[tuple] = [
+    ("广东", "物理类", 559, 79622, _GD_2026_PHYS_PDF, _GRADE_OFFICIAL),
+    ("山东", "综合改革", 572, 60243, _GZHU_2026_GK, _GRADE_PROXY_GK,
+     "（含桂花岗校区普通专业，普通公办最低 574；不含中外合作办学）"),
+    ("湖南", "物理类", 584, 27577, _GZHU_2026_GK, _GRADE_PROXY_GK,
+     "（111 组，第三方专业组投档最低；专项/民族班已排除）"),
+    ("湖北", "物理类", 595, 26597, _GZHU_2026_GK, _GRADE_PROXY_GK,
+     "（07/10 组同分 595，第三方专业组投档最低）"),
+    ("江苏", "物理类", 577, 58411, _GZHU_2026_JS_BDB, _GRADE_PROXY_GK,
+     "（05 组不限，本地宝转载省考试院投档明细；06–10 组更高）"),
+    ("浙江", "综合改革", 607, 46853, _GZHU_2026_GK, _GRADE_PROXY_GK,
+     "（2026 年新增浙江招生，第三方普通类一段最低）"),
+    ("河北", "物理类", 583, 44667, _GZHU_2026_GK, _GRADE_PROXY_GK),
+    ("安徽", "物理类", 591, 35438, _GZHU_2026_GK, _GRADE_PROXY_GK,
+     "（001 组，第三方专业组投档最低）"),
+]
+_GZHU_BY_YEAR: dict[int, list] = {
+    2024: _GZHU_2024, 2025: _GZHU_2025, 2026: _GZHU_2026,
+}
+
 # 中山大学 2024 年普通录取概况（学校级最低分 / 最低分排名，主科类）。
 # 取招生网"历年分数"页录取概况表，不含高校专项、中外合作办学。
 _SYSU_2024_URL = "https://admission.sysu.edu.cn/zsw/lnfs.html"
@@ -222,6 +303,52 @@ _SYSU_2024: list[tuple[str, str, int, int, str]] = [
     ("安徽", "物理类", 646, 5985, _SYSU_2024_URL),
 ]
 
+# 2025：广东取省考试院物理投档表（219 组 628/10616）；其余省为高考直通车转载的
+# 学校官方分专业普通录取最低（代理，confidence=较高）；中法核工程等合作专业已按
+# 专业名排除，国家专项 / 高校专项 / 民族班不纳入。
+_SYSU_2025_ZTC = "https://app.gaokaozhitongche.com/newsguide/h/lXkMPdQG"
+_SYSU_2025: list[tuple[str, str, int, int, str, str]] = [
+    ("广东", "物理类", 628, 10616, _GD_2025_PHYS_PDF, _GRADE_OFFICIAL),
+    ("山东", "综合改革", 635, 7293, _SYSU_2025_ZTC, _GRADE_PROXY),
+    ("河南", "物理类", 654, 6779, _SYSU_2025_ZTC, _GRADE_PROXY),
+    ("四川", "物理类", 647, 4102, _SYSU_2025_ZTC, _GRADE_PROXY),
+    ("湖南", "物理类", 641, 3617, _SYSU_2025_ZTC, _GRADE_PROXY),
+    ("湖北", "物理类", 625, 6109, _SYSU_2025_ZTC, _GRADE_PROXY),
+    ("江苏", "物理类", 643, 6732, _SYSU_2025_ZTC, _GRADE_PROXY),
+    ("浙江", "综合改革", 656, 8584, _SYSU_2025_ZTC, _GRADE_PROXY),
+    ("河北", "物理类", 641, 5573, _SYSU_2025_ZTC, _GRADE_PROXY),
+    ("安徽", "物理类", 644, 5755, _SYSU_2025_ZTC, _GRADE_PROXY),
+]
+# 2026：广东取考试院物理投档表 216 组（625/13126；211 组同分 13063，高校专项
+# 217/218 排除）。外省为第三方专业组投档代理值（见各条备注）。河南第三方聚合
+# 629/4848 无法确认是否含中法核等中外合作 / 护理单列组，四川仅有 102 组调档 640
+# 而无位次且疑似医学单列，均暂不入库，候选见 docs/data-sources.md。
+_SYSU_2026_GK = "https://www.gaokao.cn/zd/107690"
+_SYSU_2026_HUN_BDB = ("http://gz.bendibao.com/edu/toudangfenshuxian/school.php"
+                      "?id=1915&qid=%E6%B9%96%E5%8D%97&year=2026")
+_SYSU_2026_HB_KSW = "https://www.hbksw.com/college/150/toudx.html"
+_SYSU_2026: list[tuple] = [
+    ("广东", "物理类", 625, 13126, _GD_2026_PHYS_PDF, _GRADE_OFFICIAL),
+    ("山东", "综合改革", 637, 8745, _SYSU_2026_GK, _GRADE_PROXY_GK,
+     "（山东 2026 官方投档表仅公布最低位次，637 分为第三方按一分一段反查的等效分；"
+     "已排除高校专项 619/17079）"),
+    ("湖南", "物理类", 642, 4630, _SYSU_2026_HUN_BDB, _GRADE_PROXY_GK,
+     "（107 组，本地宝转载省考试院投档明细；国家专项 311、民族班 713 已排除）"),
+    ("湖北", "物理类", 640, 6724, _SYSU_2026_HB_KSW, _GRADE_PROXY_GK,
+     "（09 组为临床医学 / 口腔医学普通组；护理等单列低分组未计入，待官方投档表复核）"),
+    ("江苏", "物理类", 643, 8204, _SYSU_2026_GK, _GRADE_PROXY_GK,
+     "（04 组，第三方专业组投档最低）"),
+    ("浙江", "综合改革", 658, 8820, _SYSU_2026_GK, _GRADE_PROXY_GK,
+     "（普通类一段，第三方专业 / 学校最低）"),
+    ("河北", "物理类", 641, 6918, _SYSU_2026_GK, _GRADE_PROXY_GK,
+     "（第三方专业组投档最低，待官方投档表复核）"),
+    ("安徽", "物理类", 649, 6387, _SYSU_2026_GK, _GRADE_PROXY_GK,
+     "（003 组，第三方专业组投档最低）"),
+]
+_SYSU_BY_YEAR: dict[int, list] = {
+    2024: _SYSU_2024, 2025: _SYSU_2025, 2026: _SYSU_2026,
+}
+
 _RECORDS_SZU = [
     {
         "school_id": REAL_SCHOOL["school_id"],
@@ -237,33 +364,56 @@ _RECORDS_SZU = [
     for province, track, min_score, min_rank, source_url in rows
 ]
 
-_RECORDS_GZHU = [
-    {
-        "school_id": "S049",
+def _anchor_record(sid, year, province, track, score, rank, url, grade, desc):
+    rec = {
+        "school_id": sid,
         "province": province,
-        "year": 2024,
+        "year": year,
         "track": track,
-        "min_score": min_score,
-        "min_rank": min_rank,
-        "source": f"广大 2024 年录取情况（{track}主科类最低分 / 排位，分专业表代理口径）",
-        "source_url": source_url,
+        "min_score": score,
+        "min_rank": rank,
+        "source": desc,
+        "source_url": url,
     }
-    for province, track, min_score, min_rank, source_url in _GZHU_2024
-]
+    if grade == _GRADE_OFFICIAL:
+        rec["source_type"] = "官方(省考试院)"
+        rec["confidence"] = "精确"
+    elif grade == _GRADE_PROXY:
+        rec["source_type"] = "第三方(高考直通车·学校分专业转载)"
+        rec["confidence"] = "较高"
+    elif grade == _GRADE_PROXY_GK:
+        rec["source_type"] = "第三方(掌上高考/本地宝·专业组投档转载)"
+        rec["confidence"] = "较高"
+    return rec
 
-_RECORDS_SYSU = [
-    {
-        "school_id": "S001",
-        "province": province,
-        "year": 2024,
-        "track": track,
-        "min_score": min_score,
-        "min_rank": min_rank,
-        "source": f"中大 2024 年普通录取概况（{track}学校级最低分 / 最低排名）",
-        "source_url": source_url,
-    }
-    for province, track, min_score, min_rank, source_url in _SYSU_2024
-]
+
+def _build_year_records(sid, by_year, school_label, kind_label):
+    out = []
+    for year, rows in by_year.items():
+        for row in rows:
+            province, track, score, rank, url = row[:5]
+            grade = row[5] if len(row) > 5 else None
+            note = row[6] if len(row) > 6 else ""
+            if grade == _GRADE_OFFICIAL:
+                desc = f"{school_label} {year} 年{kind_label}（{track}，省考试院投档最低）"
+            elif grade == _GRADE_PROXY:
+                desc = (f"{school_label} {year} 年{kind_label}（{track}，第三方转载学校"
+                        f"分专业最低，代理口径，待省考试院投档复核）")
+            elif grade == _GRADE_PROXY_GK:
+                desc = (f"{school_label} {year} 年{kind_label}（{track}，第三方转载省"
+                        f"考试院专业组投档最低，代理口径，与分专业录取最低可能有 1–3 分"
+                        f"差异，待官方投档表复核）")
+            else:
+                desc = f"{school_label} {year} 年录取情况（{track}主科类最低分 / 排位）"
+            if note:
+                desc += note
+            out.append(_anchor_record(
+                sid, year, province, track, score, rank, url, grade, desc))
+    return out
+
+
+_RECORDS_GZHU = _build_year_records("S049", _GZHU_BY_YEAR, "广大", "普通类录取")
+_RECORDS_SYSU = _build_year_records("S001", _SYSU_BY_YEAR, "中大", "普通录取概况")
 
 REAL_SCHOOL_RECORDS: list[dict] = _RECORDS_SZU + _RECORDS_GZHU + _RECORDS_SYSU
 
