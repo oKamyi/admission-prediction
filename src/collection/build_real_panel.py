@@ -23,7 +23,9 @@
   留空的预算 / 师资 / 规模交 B 阶段决定填补或删列（策略待拍板，脚本不预设）。
 - ``plan_count``（分省计划数）仅在 ``plan_count_map.csv`` 有真值时写入，
   无映射一律留空；清洗环节不再做均值/常数兜底（C 2026-12-13 Issue#12 要求），
-  ``plan_count_imputed`` 仅作“该格无真值”的追溯标记。
+  ``plan_count_imputed`` 仅作“该格无真值”的追溯标记。map 中的
+  ``plan_count_break`` / ``break_type`` / ``revision_review`` /
+  ``plan_count_note`` 随面板透传，供 C/B 区分解析断点、残差复核和来源说明。
 - 省级字段：``candidates_total``（高考报名总数，含春季/对口/高职单招）、
   ``candidates_summer``（夏季统一高考/普通高考参考人数）、``batch_line``
   （本科或一段线）按 ``data/real/province_exam_stats.csv`` 回灌，取不到留空、
@@ -48,7 +50,18 @@ from src.common import config
 # 面板建模字段（与 config.RAW_FIELDS 一致，下游 clean / ingest / export 读取）
 PANEL_FIELDS = config.RAW_FIELDS
 # 追溯列：保留采集口径，不进建模特征
-TRACE_FIELDS = ["track", "source_type", "confidence", "source_url", "is_proxy"]
+# plan_count_* 来自正式 plan_count_map.csv；其中 note 可包含本地原始表/URL 与断点说明。
+TRACE_FIELDS = [
+    "track",
+    "source_type",
+    "confidence",
+    "source_url",
+    "is_proxy",
+    "plan_count_break",
+    "break_type",
+    "revision_review",
+    "plan_count_note",
+]
 OUTPUT_FIELDS = PANEL_FIELDS + TRACE_FIELDS
 
 REAL_TABLE = config.ROOT_DIR / "data" / "real" / "admission_real_extended.csv"
@@ -92,17 +105,30 @@ def load_features() -> dict[str, dict]:
     return features
 
 
-def load_plan_map() -> dict[tuple[str, str, str], str]:
-    """读取分省计划数映射，按 (school_id, province, year) 索引；无映射留空。"""
-    plan: dict[tuple[str, str, str], str] = {}
+def load_plan_map() -> dict[tuple[str, str, str], dict[str, str]]:
+    """读取分省计划数映射，按 (school_id, province, year) 索引。
+
+    即使 ``plan_count`` 为空，也保留断点/复核/备注列，便于清洗后区分
+    “未采集”和“已采集但被标记为解析断点/残差”。
+    """
+    plan: dict[tuple[str, str, str], dict[str, str]] = {}
     if not PLAN_MAP.exists():
         return plan
     with open(PLAN_MAP, encoding="utf-8-sig", newline="") as f:
         for row in csv.DictReader(f):
-            pc = row.get("plan_count", "").strip()
-            if pc:
-                plan[(row["school_id"].strip(), row["province"].strip(),
-                       str(row["year"]).strip())] = pc
+            key = (
+                row["school_id"].strip(),
+                row["province"].strip(),
+                str(row["year"]).strip(),
+            )
+            plan[key] = {
+                "plan_count": row.get("plan_count", "").strip(),
+                "source_url": row.get("source_url", "").strip(),
+                "plan_count_break": row.get("plan_count_break", "0").strip() or "0",
+                "break_type": row.get("break_type", "none").strip() or "none",
+                "revision_review": row.get("revision_review", "none").strip() or "none",
+                "plan_count_note": row.get("plan_count_note", "").strip(),
+            }
     return plan
 
 
@@ -176,7 +202,7 @@ def baseline(province: str, year: int,
 
 
 def build(records: list[dict], features: dict[str, dict],
-          plan_map: dict[tuple[str, str, str], str],
+          plan_map: dict[tuple[str, str, str], dict[str, str]],
           province_stats: dict[tuple[str, str], dict[str, str]]) -> list[dict]:
     """对齐面板 schema，回填校别特征、计划数与省级基线，按键去重。"""
     rows: list[dict] = []
@@ -190,6 +216,7 @@ def build(records: list[dict], features: dict[str, dict],
 
         feat = features.get(raw["school_id"], {})
         base = baseline(raw["province"], int(raw["year"]), province_stats)
+        plan_info = plan_map.get(key, {})
 
         row = {
             "school_id": raw["school_id"],
@@ -200,7 +227,7 @@ def build(records: list[dict], features: dict[str, dict],
             "min_score": _to_int(raw.get("min_score", "")),
             "avg_score": "",
             "avg_rank": "",
-            "plan_count": plan_map.get(key, ""),  # 无映射留空；清洗不再插补
+            "plan_count": plan_info.get("plan_count", ""),  # 无映射留空；清洗不再插补
             "province_segment_count": base["province_segment_count"],
             "candidates_total": base["candidates_total"],
             "candidates_summer": base["candidates_summer"],
@@ -222,6 +249,11 @@ def build(records: list[dict], features: dict[str, dict],
                 and "第三方" in (raw.get("source_type") or "")
                 else "False"
             ),
+            # 计划数审计列：无 map 行给默认值，保证 clean/export 列稳定。
+            "plan_count_break": plan_info.get("plan_count_break", "0"),
+            "break_type": plan_info.get("break_type", "none"),
+            "revision_review": plan_info.get("revision_review", "none"),
+            "plan_count_note": plan_info.get("plan_count_note", ""),
         }
         rows.append(row)
 

@@ -7,7 +7,8 @@
   （null），不再做同校均值 / 全局均值 / 常数兜底（C 2026-12-13 Issue#12
   要求：跨省同校均值会抹平省×年差异，全局常数 735 会给外部留出集注入
   假特征）；plan_count_imputed 保留为追溯标记：True=该格无真值（旧链路
-  会被均值兜底），False=有真值；
+  会被均值兜底），False=有真值；map 中的 plan_count_break / break_type /
+  revision_review / plan_count_note 原样透传，不参与插补；
 - 类别编码、标准化留到分析环节（B）处理，本脚本不做。
 
 用法：
@@ -26,6 +27,9 @@ from src.common import config
 
 MIN_RANK_FLOOR = 1
 MIN_RANK_CAP = 1_000_000
+
+# C 2026-12-14 要求：9 行旧 map 与当前官方表重算残差使用该复核代码。
+RESIDUAL_REVIEW_CODE = "old_map_vs_current_official_reparse_residual"
 
 NUMERIC_COLS = [
     "min_rank",
@@ -99,6 +103,24 @@ def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     stats["plan_count_missing"] = int(missing_plan.sum())
     # 兼容旧日志键名：此处数值表示“无真值、未插补”的行数
     stats["plan_count_imputed"] = int(missing_plan.sum())
+
+    # map 审计列必须随 clean 面板透传；Kafka 旧消息缺列时补默认值。
+    if "plan_count_break" not in df.columns:
+        df["plan_count_break"] = 0
+    df["plan_count_break"] = (
+        pd.to_numeric(df["plan_count_break"], errors="coerce")
+        .fillna(0)
+        .astype("Int64")
+    )
+    for col in ("break_type", "revision_review", "plan_count_note"):
+        if col not in df.columns:
+            df[col] = ""
+        df[col] = df[col].fillna("").astype(str)
+
+    stats["plan_count_break"] = int((df["plan_count_break"] == 1).sum())
+    stats["revision_review_residual"] = int(
+        (df["revision_review"] == RESIDUAL_REVIEW_CODE).sum()
+    )
 
     stats["clean_rows"] = len(df)
     return df.reset_index(drop=True), stats
