@@ -17,9 +17,10 @@ TARGET = "min_rank"
 HOLDOUT = ("S001", "S049", "S050")
 CATEGORIES = ("province", "category")
 PCA_INPUTS = ("teacher_count", "student_count")
+CANDIDATE_AUDIT_COLUMNS = ("candidates_total", "candidates_summer")
 AUDIT_NUMERIC = (
     "year", "teacher_count", "student_count", "plan_count",
-    "school_budget", "province_candidates", "batch_line",
+    "school_budget", "batch_line", *CANDIDATE_AUDIT_COLUMNS,
 )
 
 
@@ -29,6 +30,10 @@ def read_panel(spark, path):
         panel = spark.read.option("header", True).option("inferSchema", True).csv(uri)
     else:
         panel = spark.read.parquet(uri)
+    # Older exports have neither of the two comparable candidate counts.
+    for name in CANDIDATE_AUDIT_COLUMNS:
+        if name not in panel.columns:
+            panel = panel.withColumn(name, F.lit(None))
     for name in (*AUDIT_NUMERIC, TARGET):
         panel = panel.withColumn(name, F.col(name).cast("double"))
     return panel.withColumn("year", F.col("year").cast("int"))
@@ -187,6 +192,7 @@ def run(spark, source, output):
     manifest = {
         "source": source.name, "label": TARGET, "keys": KEYS, "external_schools": HOLDOUT,
         "rows": counts, "category_labels_by_index": category_map, "pca_input": PCA_INPUTS,
+        "audit_numeric": AUDIT_NUMERIC,
         "baseline_features": [*common, *PCA_INPUTS],
         "pca_features": [*common, *[f"pc{index + 1}" for index in range(keep)]],
     }
