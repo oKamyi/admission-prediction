@@ -20,7 +20,7 @@ PCA_INPUTS = ("teacher_count", "student_count")
 CANDIDATE_AUDIT_COLUMNS = ("candidates_total", "candidates_summer")
 AUDIT_NUMERIC = (
     "year", "teacher_count", "student_count", "plan_count",
-    "school_budget", "batch_line", *CANDIDATE_AUDIT_COLUMNS,
+    "school_budget", "batch_line", "over_line", *CANDIDATE_AUDIT_COLUMNS,
 )
 
 
@@ -34,6 +34,7 @@ def read_panel(spark, path):
     for name in CANDIDATE_AUDIT_COLUMNS:
         if name not in panel.columns:
             panel = panel.withColumn(name, F.lit(None))
+    panel = panel.withColumn("over_line", F.col("min_score").cast("double") - F.col("batch_line"))
     for name in (*AUDIT_NUMERIC, TARGET):
         panel = panel.withColumn(name, F.col(name).cast("double"))
     return panel.withColumn("year", F.col("year").cast("int"))
@@ -115,7 +116,7 @@ def audit_correlations(train, output):
     audit.unpersist()
 
 
-def export_features(frame, model, output, filename):
+def export_features(frame, model, output, filename, metadata=()):
     labels = model.stages[0].labelsArray
     category_columns = []
     for name, values in zip(CATEGORIES, labels):
@@ -129,6 +130,7 @@ def export_features(frame, model, output, filename):
         *KEYS, TARGET, "category", "plan_count_imputed",
         *PCA_INPUTS, *category_columns,
         *[pcs[index].alias(f"pc{index + 1}") for index in range(len(PCA_INPUTS))],
+        *metadata,
     ).orderBy(*KEYS))
 
 
@@ -179,7 +181,8 @@ def run(spark, source, output):
         for index, name in enumerate(PCA_INPUTS)
     ])
     export_features(model.transform(train), model, output, "features_train.csv")
-    export_features(model.transform(external), model, output, "features_external.csv")
+    metadata = ("is_proxy", "confidence")
+    export_features(model.transform(external), model, output, "features_external.csv", metadata)
 
     category_map = {
         name: [*values, None] for name, values in zip(CATEGORIES, model.stages[0].labelsArray)
@@ -192,7 +195,7 @@ def run(spark, source, output):
     manifest = {
         "source": source.name, "label": TARGET, "keys": KEYS, "external_schools": HOLDOUT,
         "rows": counts, "category_labels_by_index": category_map, "pca_input": PCA_INPUTS,
-        "audit_numeric": AUDIT_NUMERIC,
+        "audit_numeric": AUDIT_NUMERIC, "external_metadata": metadata,
         "baseline_features": [*common, *PCA_INPUTS],
         "pca_features": [*common, *[f"pc{index + 1}" for index in range(keep)]],
     }

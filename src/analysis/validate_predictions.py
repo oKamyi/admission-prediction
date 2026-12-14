@@ -53,7 +53,18 @@ def evaluate(panel, predictions, output):
     if missing or extra:
         raise ValueError(f"External keys differ: {len(missing)} missing, {len(extra)} unexpected")
     ordered = sorted(labels)
+    with panel.open(encoding="utf-8-sig", newline="") as stream:
+        proxy = {
+            tuple(row[name] for name in KEYS): row["is_proxy"].strip().lower()
+            for row in csv.DictReader(stream) if row["school_id"] in EXTERNAL
+        }
+    if not set(proxy.values()) <= {"true", "false"}:
+        raise ValueError("Missing or invalid is_proxy in reference panel")
     result = {
+        "by_is_proxy": {
+            flag: metrics([(labels[key], predicted[key]) for key in ordered if proxy[key] == flag])
+            for flag in sorted(set(proxy.values()))
+        },
         "overall": metrics([(labels[key], predicted[key]) for key in ordered]),
         "by_school": {
             school: metrics([(labels[key], predicted[key]) for key in ordered if key[0] == school])
@@ -64,8 +75,8 @@ def evaluate(panel, predictions, output):
     (output / "metrics.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     with (output / "residuals.csv").open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.writer(stream)
-        writer.writerow([*KEYS, "actual_min_rank", "prediction", "signed_error"])
-        writer.writerows((*key, labels[key], predicted[key], predicted[key] - labels[key]) for key in ordered)
+        writer.writerow([*KEYS, "actual_min_rank", "prediction", "signed_error", "is_proxy"])
+        writer.writerows((*key, labels[key], predicted[key], predicted[key] - labels[key], proxy[key]) for key in ordered)
     return result
 
 
