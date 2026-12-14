@@ -114,7 +114,12 @@ def main() -> None:
 
     clean_df, stats = clean(df)
     out_path = config.DATA_PROCESSED_DIR / "panel_clean.csv"
-    clean_df.to_csv(out_path, index=False, encoding="utf-8-sig")
+    clean_df.to_csv(
+        out_path,
+        index=False,
+        encoding="utf-8-sig",
+        lineterminator="\n",
+    )
 
     print(f"[clean_preprocess] 数据源: {args.source}")
     for key, value in stats.items():
