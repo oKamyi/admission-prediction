@@ -1,0 +1,101 @@
+=== file md5 ===
+18d4370711dfe4f3e6ac1784f3211a5a  data/raw/panel_raw.csv
+18a1de0afa361ed8c7f8cdc75f460869  data/raw/admission-raw.jsonl
+9e897ea7e5686be0536789a74433f0b4  data/processed/panel_clean.csv
+f3cf73bf0ba849decdc43968647c5f22  data/processed/panel_from_mongo.csv
+ed2c4e9a24ac7460cc773adff7c04798  data/processed/panel_from_mongo.parquet
+
+=== clean shape ===
+rows=1604 cols=27
+plan_nonnull=375 plan_missing=1229
+plan_count_imputed_true=1229
+break1=33
+residual=9
+break_types={'gd2023_physics_segment_contamination': 33}
+revision_non_none={'old_map_vs_current_official_reparse_residual': 9}
+
+=== province x year n/obs/rate ===
+四川	2021	n=1	obs=0	rate=0.0%
+四川	2022	n=31	obs=0	rate=0.0%
+四川	2023	n=33	obs=0	rate=0.0%
+四川	2024	n=36	obs=0	rate=0.0%
+四川	2025	n=45	obs=0	rate=0.0%
+四川	2026	n=1	obs=0	rate=0.0%
+安徽	2021	n=1	obs=0	rate=0.0%
+安徽	2022	n=31	obs=0	rate=0.0%
+安徽	2023	n=32	obs=0	rate=0.0%
+安徽	2024	n=35	obs=0	rate=0.0%
+安徽	2025	n=46	obs=0	rate=0.0%
+安徽	2026	n=27	obs=0	rate=0.0%
+山东	2021	n=1	obs=0	rate=0.0%
+山东	2022	n=33	obs=31	rate=93.9%
+山东	2023	n=34	obs=32	rate=94.1%
+山东	2024	n=36	obs=32	rate=88.9%
+山东	2025	n=46	obs=42	rate=91.3%
+山东	2026	n=36	obs=0	rate=0.0%
+广东	2021	n=1	obs=0	rate=0.0%
+广东	2022	n=35	obs=34	rate=97.1%
+广东	2023	n=35	obs=34	rate=97.1%
+广东	2024	n=37	obs=34	rate=91.9%
+广东	2025	n=46	obs=43	rate=93.5%
+广东	2026	n=36	obs=33	rate=91.7%
+江苏	2021	n=1	obs=0	rate=0.0%
+江苏	2022	n=30	obs=0	rate=0.0%
+江苏	2023	n=28	obs=0	rate=0.0%
+江苏	2024	n=33	obs=0	rate=0.0%
+江苏	2025	n=43	obs=0	rate=0.0%
+江苏	2026	n=3	obs=0	rate=0.0%
+河北	2021	n=1	obs=0	rate=0.0%
+河北	2022	n=30	obs=0	rate=0.0%
+河北	2023	n=29	obs=0	rate=0.0%
+河北	2024	n=32	obs=0	rate=0.0%
+河北	2025	n=46	obs=0	rate=0.0%
+河北	2026	n=3	obs=0	rate=0.0%
+河南	2021	n=1	obs=0	rate=0.0%
+河南	2022	n=33	obs=0	rate=0.0%
+河南	2023	n=35	obs=0	rate=0.0%
+河南	2024	n=37	obs=0	rate=0.0%
+河南	2025	n=45	obs=0	rate=0.0%
+河南	2026	n=1	obs=0	rate=0.0%
+浙江	2021	n=1	obs=0	rate=0.0%
+浙江	2022	n=32	obs=30	rate=93.8%
+浙江	2023	n=32	obs=0	rate=0.0%
+浙江	2024	n=33	obs=0	rate=0.0%
+浙江	2025	n=43	obs=0	rate=0.0%
+浙江	2026	n=33	obs=30	rate=90.9%
+湖北	2021	n=1	obs=0	rate=0.0%
+湖北	2022	n=32	obs=0	rate=0.0%
+湖北	2023	n=34	obs=0	rate=0.0%
+湖北	2024	n=37	obs=0	rate=0.0%
+湖北	2025	n=46	obs=0	rate=0.0%
+湖北	2026	n=3	obs=0	rate=0.0%
+湖南	2021	n=1	obs=0	rate=0.0%
+湖南	2022	n=34	obs=0	rate=0.0%
+湖南	2023	n=33	obs=0	rate=0.0%
+湖南	2024	n=35	obs=0	rate=0.0%
+湖南	2025	n=45	obs=0	rate=0.0%
+湖南	2026	n=3	obs=0	rate=0.0%
+
+=== external anchors ===
+external_rows=114 external_plan_nonnull=5 external_plan_null=109
+           rows  plan_nonnull
+school_id                    
+S001         28             0
+S049         26             0
+S050         60             5
+
+=== SZU Guangdong 2021-2026 ===
+2021	plan=null	break=0	type=none	rev=none	note=nan
+2022	plan=3163.0	break=0	type=none	rev=none	note=本科批物理类全量；含中外合作 190；地方专项 170 整组剔除；raw=3333；本地原始表：data/raw/gd/gd_2022_wuli.pdf；本地广东物理类投档表 PDF；公开来源 URL 未登记。
+2023	plan=3098.0	break=0	type=none	rev=none	note=本科批物理类全量；含中外合作 180；地方专项 195 整组剔除；raw=3293；本地原始表：data/raw/gd/gd_2023_wuli.pdf；来源URL：https://eea.gd.gov.cn/news/content/post_4221647.html；广东省教育考试院本科批次投档情况新闻页；页内 zip 为原始附件。；旧解析把物理本...
+2024	plan=3141.0	break=0	type=none	rev=none	note=本科批物理类全量；含中外合作 180；地方专项 195 整组剔除；raw=3336；本地原始表：data/raw/gd/gd_2024_wuli.pdf；来源URL：https://gaokao.eol.cn/guang_dong/dongtai/202407/W020240722410276031468.pdf；第三方镜像：中国教育在线转载广东省教育...
+2025	plan=3287.0	break=0	type=none	rev=none	note=本科批物理类全量；含中外合作 180；地方专项 198 整组剔除；raw=3485；本地原始表：data/raw/gd/gd_2025_wuli.pdf；来源URL：https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf；广东省教育考试院官方物理类投档表。；旧口头/浏览器值 3064 未按 A...
+2026	plan=3351.0	break=0	type=none	rev=none	note=本科批物理类全量；含中外合作 180；地方专项 210 整组剔除；raw=3561；本地原始表：data/raw/gd/gd_2026_wuli.pdf；来源URL：https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf；广东省教育考试院官方物理类投档表。；旧口头/浏览器值 3136 未按 A...
+
+=== mongo ===
+mongo_count=1604
+mongo_plan_int=375
+mongo_plan_double=0
+mongo_plan_null=1229
+mongo_break1=33
+mongo_residual=9
