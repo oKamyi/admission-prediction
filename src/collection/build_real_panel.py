@@ -21,8 +21,9 @@
 - 只纳入 ``min_rank`` 非空的行；目标缺失格不铺仿真空行，交清洗环节剔除。
 - 校别特征：台账有真值用真值，取不到留空，**不在本步做仿真填充**；
   留空的预算 / 师资 / 规模交 B 阶段决定填补或删列（策略待拍板，脚本不预设）。
-- ``plan_count``（分省计划数）台账暂未采集，统一留空，由清洗环节按同校均值
-  兜底填补并打 ``plan_count_imputed`` 标记。
+- ``plan_count``（分省计划数）仅在 ``plan_count_map.csv`` 有真值时写入，
+  无映射一律留空；清洗环节不再做均值/常数兜底（C 2026-12-13 Issue#12 要求），
+  ``plan_count_imputed`` 仅作“该格无真值”的追溯标记。
 - 省级字段：``candidates_total``（高考报名总数，含春季/对口/高职单招）、
   ``candidates_summer``（夏季统一高考/普通高考参考人数）、``batch_line``
   （本科或一段线）按 ``data/real/province_exam_stats.csv`` 回灌，取不到留空、
@@ -199,7 +200,7 @@ def build(records: list[dict], features: dict[str, dict],
             "min_score": _to_int(raw.get("min_score", "")),
             "avg_score": "",
             "avg_rank": "",
-            "plan_count": plan_map.get(key, ""),  # 无映射留空，清洗环节兜底
+            "plan_count": plan_map.get(key, ""),  # 无映射留空；清洗不再插补
             "province_segment_count": base["province_segment_count"],
             "candidates_total": base["candidates_total"],
             "candidates_summer": base["candidates_summer"],
@@ -271,7 +272,7 @@ def main() -> None:
           f"其中第三方代理 {n_proxy} 条）")
     print(f"[build_real_panel] 位次缺失行: {n_missing_rank} 条（清洗环节剔除）")
     n_plan = sum(1 for r in rows if r["plan_count"])
-    print(f"[build_real_panel] 计划数有值行: {n_plan} 条（其余留空交清洗兜底）")
+    print(f"[build_real_panel] 计划数有值行: {n_plan} 条（其余留空，清洗不插补）")
     print(f"[build_real_panel] 特征台账覆盖校数: {len(features)}")
     print(f"[build_real_panel] 输出: {out_path}")
 

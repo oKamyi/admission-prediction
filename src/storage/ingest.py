@@ -15,6 +15,13 @@ from src.storage.db import get_collection
 UNIQUE_KEYS = ["school_id", "province", "year"]
 
 
+def _to_native(value):
+    """NaN/NaT -> None；numpy 标量 -> Python 原生类型（供 pymongo 编码）。"""
+    if pd.isna(value):
+        return None
+    return value.item() if hasattr(value, "item") else value
+
+
 def main() -> None:
     coll = get_collection()
     clean_path = config.DATA_PROCESSED_DIR / "panel_clean.csv"
@@ -22,10 +29,15 @@ def main() -> None:
         raise FileNotFoundError(f"清洗数据不存在，请先运行 clean_preprocess.py: {clean_path}")
 
     df = pd.read_csv(clean_path)
+    # plan_count 含缺失时 pandas 会推断为 float64；显式转回可空整型，
+    # 使非空值以 BSON int 入库（而非 2793.0 这样的 double），缺失为 null。
+    if "plan_count" in df.columns:
+        df["plan_count"] = pd.to_numeric(df["plan_count"], errors="coerce").astype("Int64")
     records = df.to_dict("records")
 
     upserted = 0
     for record in records:
+        record = {k: _to_native(v) for k, v in record.items()}
         query = {key: record[key] for key in UNIQUE_KEYS}
         coll.update_one(query, {"$set": record}, upsert=True)
         upserted += 1
