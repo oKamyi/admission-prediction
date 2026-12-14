@@ -1,0 +1,371 @@
+﻿school_id,province,year,school_name,old_plan_count,new_plan_count,delta,pct_change,source_file,source_url,plan_count_break,break_type,break_note,revision_review,status
+S002,山东,2022,华南理工大学,80,80,0,0.00,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S002,山东,2023,华南理工大学,76,76,0,0.00,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S002,山东,2024,华南理工大学,77,77,0,0.00,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S002,山东,2025,华南理工大学,76,76,0,0.00,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S002,广东,2022,华南理工大学,2825,2825,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S002,广东,2023,华南理工大学,3113,2816,-297,-9.54,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=3113 -> A=2816，delta=-297。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S002,广东,2024,华南理工大学,2809,2809,0,0.00,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S002,广东,2025,华南理工大学,2793,2793,0,0.00,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S002,广东,2026,华南理工大学,2795,2805,10,0.36,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S002,浙江,2022,华南理工大学,46,46,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,none,ok
+S002,浙江,2026,华南理工大学,47,47,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,none,ok
+S003,山东,2023,哈尔滨工业大学(深圳),8,8,0,0.00,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S003,山东,2024,哈尔滨工业大学(深圳),8,8,0,0.00,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S003,山东,2025,哈尔滨工业大学(深圳),8,8,0,0.00,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S003,广东,2022,哈尔滨工业大学(深圳),341,341,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S003,广东,2023,哈尔滨工业大学(深圳),359,333,-26,-7.24,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=359 -> A=333，delta=-26。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S003,广东,2024,哈尔滨工业大学(深圳),332,332,0,0.00,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S003,广东,2025,哈尔滨工业大学(深圳),332,332,0,0.00,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S003,广东,2026,哈尔滨工业大学(深圳),342,342,0,0.00,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S003,浙江,2026,哈尔滨工业大学(深圳),52,52,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S004,山东,2022,武汉大学,191,191,0,0.00,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S004,山东,2023,武汉大学,186,186,0,0.00,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S004,山东,2024,武汉大学,188,188,0,0.00,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S004,山东,2025,武汉大学,192,192,0,0.00,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S004,广东,2022,武汉大学,223,223,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S004,广东,2023,武汉大学,287,230,-57,-19.86,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=287 -> A=230，delta=-57。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S004,广东,2024,武汉大学,228,238,10,4.39,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S004,广东,2025,武汉大学,220,230,10,4.55,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S004,广东,2026,武汉大学,214,256,42,19.63,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S004,浙江,2022,武汉大学,158,158,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S004,浙江,2026,武汉大学,178,178,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S005,山东,2022,四川大学,210,229,19,9.05,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S005,山东,2023,四川大学,213,233,20,9.39,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S005,山东,2024,四川大学,212,233,21,9.91,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S005,山东,2025,四川大学,233,237,4,1.72,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S005,广东,2022,四川大学,131,131,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S005,广东,2023,四川大学,133,129,-4,-3.01,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=133 -> A=129，delta=-4。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S005,广东,2024,四川大学,96,124,28,29.17,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S005,广东,2025,四川大学,116,116,0,0.00,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S005,浙江,2022,四川大学,235,235,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S006,山东,2025,华中科技大学,170,180,10,5.88,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S006,广东,2025,华中科技大学,180,202,22,12.22,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S007,山东,2025,山东大学,1995,2071,76,3.81,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S007,广东,2025,山东大学,143,143,0,0.00,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S008,山东,2025,中南大学,323,337,14,4.33,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S008,广东,2025,中南大学,286,312,26,9.09,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S009,山东,2025,重庆大学,176,184,8,4.55,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S009,广东,2025,重庆大学,95,105,10,10.53,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S010,山东,2025,吉林大学,538,545,7,1.30,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S010,广东,2025,吉林大学,260,265,5,1.92,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S011,山东,2022,暨南大学,86,102,16,18.60,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S011,山东,2023,暨南大学,84,100,16,19.05,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S011,山东,2024,暨南大学,85,101,16,18.82,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S011,山东,2025,暨南大学,90,114,24,26.67,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S011,广东,2022,暨南大学,1675,1775,100,5.97,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S011,广东,2023,暨南大学,2237,1871,-366,-16.36,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=2237 -> A=1871，delta=-366。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S011,广东,2024,暨南大学,1655,1771,116,7.01,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S011,广东,2025,暨南大学,1754,1876,122,6.96,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S011,广东,2026,暨南大学,1745,1887,142,8.14,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S011,浙江,2022,暨南大学,49,49,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S011,浙江,2026,暨南大学,59,59,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S012,山东,2022,华南师范大学,66,66,0,0.00,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S012,山东,2023,华南师范大学,66,66,0,0.00,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S012,山东,2024,华南师范大学,61,61,0,0.00,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S012,山东,2025,华南师范大学,62,62,0,0.00,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S012,广东,2022,华南师范大学,2596,3604,1008,38.83,data/raw/gd/gd_2022_wuli.pdf,,0,none,,old_map_vs_current_official_reparse_residual; 需按原始投档表/来源URL复核，暂不标记为结构性断点,b_repro_mismatch
+S012,广东,2023,华南师范大学,4486,3690,-796,-17.74,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=4486 -> A=3690，delta=-796。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S012,广东,2024,华南师范大学,2501,3883,1382,55.26,data/raw/gd/gd_2024_wuli.pdf,,0,none,,old_map_vs_current_official_reparse_residual; 需按原始投档表/来源URL复核，暂不标记为结构性断点,b_repro_mismatch
+S012,广东,2025,华南师范大学,2483,3932,1449,58.36,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,old_map_vs_current_official_reparse_residual; 需按原始投档表/来源URL复核，暂不标记为结构性断点,b_repro_mismatch
+S012,广东,2026,华南师范大学,2496,4031,1535,61.50,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,old_map_vs_current_official_reparse_residual; 需按原始投档表/来源URL复核，暂不标记为结构性断点,b_repro_mismatch
+S012,浙江,2022,华南师范大学,40,40,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,none,ok
+S012,浙江,2026,华南师范大学,40,40,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,none,ok
+S013,山东,2022,武汉理工大学,438,470,32,7.31,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S013,山东,2023,武汉理工大学,437,469,32,7.32,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S013,山东,2024,武汉理工大学,439,471,32,7.29,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S013,山东,2025,武汉理工大学,456,488,32,7.02,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S013,广东,2022,武汉理工大学,254,254,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S013,广东,2023,武汉理工大学,280,257,-23,-8.21,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=280 -> A=257，delta=-23。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S013,广东,2024,武汉理工大学,232,247,15,6.47,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S013,广东,2025,武汉理工大学,243,260,17,7.00,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S013,广东,2026,武汉理工大学,245,265,20,8.16,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S013,浙江,2022,武汉理工大学,265,265,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S013,浙江,2026,武汉理工大学,284,284,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S014,山东,2022,华南农业大学,32,38,6,18.75,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S014,山东,2023,华南农业大学,38,44,6,15.79,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S014,山东,2024,华南农业大学,39,48,9,23.08,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S014,山东,2025,华南农业大学,41,50,9,21.95,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S014,广东,2022,华南农业大学,3461,3748,287,8.29,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S014,广东,2023,华南农业大学,6076,3651,-2425,-39.91,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=6076 -> A=3651，delta=-2425。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S014,广东,2024,华南农业大学,3534,3902,368,10.41,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S014,广东,2025,华南农业大学,3549,3952,403,11.36,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S014,广东,2026,华南农业大学,3328,3814,486,14.60,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S014,浙江,2022,华南农业大学,119,119,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S014,浙江,2026,华南农业大学,140,140,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S015,山东,2022,广州中医药大学,33,33,0,0.00,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S015,山东,2023,广州中医药大学,30,30,0,0.00,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S015,山东,2024,广州中医药大学,41,41,0,0.00,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S015,山东,2025,广州中医药大学,50,50,0,0.00,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S015,广东,2022,广州中医药大学,1565,1565,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S015,广东,2023,广州中医药大学,1908,1665,-243,-12.74,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=1908 -> A=1665，delta=-243。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S015,广东,2024,广州中医药大学,1804,1804,0,0.00,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S015,广东,2025,广州中医药大学,1772,1772,0,0.00,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S015,广东,2026,广州中医药大学,1844,1844,0,0.00,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S015,浙江,2022,广州中医药大学,28,28,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,none,ok
+S015,浙江,2026,广州中医药大学,32,32,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,none,ok
+S016,山东,2022,合肥工业大学,282,290,8,2.84,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S016,山东,2023,合肥工业大学,282,290,8,2.84,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S016,山东,2024,合肥工业大学,287,293,6,2.09,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S016,山东,2025,合肥工业大学,285,291,6,2.11,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S016,广东,2022,合肥工业大学,107,107,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S016,广东,2023,合肥工业大学,109,109,0,0.00,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=109 -> A=109，delta=+0。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S016,广东,2024,合肥工业大学,97,105,8,8.25,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S016,广东,2025,合肥工业大学,91,99,8,8.79,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S016,广东,2026,合肥工业大学,93,108,15,16.13,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S016,浙江,2022,合肥工业大学,216,216,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S016,浙江,2026,合肥工业大学,216,216,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S017,山东,2022,苏州大学,61,66,5,8.20,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S017,山东,2023,苏州大学,59,59,0,0.00,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S017,山东,2024,苏州大学,63,63,0,0.00,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S017,山东,2025,苏州大学,51,57,6,11.76,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S017,广东,2022,苏州大学,58,58,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S017,广东,2023,苏州大学,90,50,-40,-44.44,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=90 -> A=50，delta=-40。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S017,广东,2024,苏州大学,52,52,0,0.00,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S017,广东,2025,苏州大学,50,50,0,0.00,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S017,广东,2026,苏州大学,55,55,0,0.00,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S017,浙江,2022,苏州大学,62,62,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S017,浙江,2026,苏州大学,52,52,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S018,山东,2022,郑州大学,257,257,0,0.00,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S018,山东,2023,郑州大学,258,258,0,0.00,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S018,山东,2024,郑州大学,243,243,0,0.00,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S018,山东,2025,郑州大学,268,268,0,0.00,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S018,广东,2022,郑州大学,32,32,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S018,广东,2023,郑州大学,47,30,-17,-36.17,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=47 -> A=30，delta=-17。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S018,广东,2024,郑州大学,33,33,0,0.00,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S018,广东,2025,郑州大学,38,41,3,7.89,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S018,广东,2026,郑州大学,38,41,3,7.89,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S018,浙江,2022,郑州大学,169,169,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,none,ok
+S018,浙江,2026,郑州大学,183,183,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S019,山东,2022,湖南师范大学,149,149,0,0.00,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S019,山东,2023,湖南师范大学,151,151,0,0.00,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S019,山东,2024,湖南师范大学,184,184,0,0.00,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S019,山东,2025,湖南师范大学,217,217,0,0.00,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S019,广东,2022,湖南师范大学,75,75,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S019,广东,2023,湖南师范大学,143,86,-57,-39.86,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=143 -> A=86，delta=-57。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S019,广东,2024,湖南师范大学,108,108,0,0.00,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S019,广东,2025,湖南师范大学,135,135,0,0.00,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S019,广东,2026,湖南师范大学,142,142,0,0.00,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S019,浙江,2022,湖南师范大学,124,124,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,none,ok
+S019,浙江,2026,湖南师范大学,139,139,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,none,ok
+S020,山东,2022,西南交通大学,263,295,32,12.17,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S020,山东,2023,西南交通大学,258,294,36,13.95,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S020,山东,2024,西南交通大学,282,317,35,12.41,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S020,山东,2025,西南交通大学,278,319,41,14.75,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S020,广东,2022,西南交通大学,120,120,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S020,广东,2023,西南交通大学,132,120,-12,-9.09,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=132 -> A=120，delta=-12。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S020,广东,2024,西南交通大学,108,137,29,26.85,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S020,广东,2025,西南交通大学,124,159,35,28.23,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S020,广东,2026,西南交通大学,127,168,41,32.28,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S020,浙江,2022,西南交通大学,270,270,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S020,浙江,2026,西南交通大学,277,277,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S021,山东,2022,安徽大学,118,143,25,21.19,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S021,山东,2023,安徽大学,111,136,25,22.52,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S021,山东,2024,安徽大学,122,147,25,20.49,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S021,山东,2025,安徽大学,135,160,25,18.52,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S021,广东,2022,安徽大学,52,52,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S021,广东,2023,安徽大学,72,52,-20,-27.78,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=72 -> A=52，delta=-20。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S021,广东,2024,安徽大学,62,66,4,6.45,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S021,广东,2025,安徽大学,64,72,8,12.50,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S021,广东,2026,安徽大学,100,120,20,20.00,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S021,浙江,2022,安徽大学,107,107,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S021,浙江,2026,安徽大学,107,107,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S022,山东,2022,南京师范大学,91,91,0,0.00,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S022,山东,2023,南京师范大学,88,88,0,0.00,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S022,山东,2024,南京师范大学,98,98,0,0.00,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S022,山东,2025,南京师范大学,97,97,0,0.00,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S022,广东,2022,南京师范大学,8,8,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S022,广东,2023,南京师范大学,21,7,-14,-66.67,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=21 -> A=7，delta=-14。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S022,广东,2024,南京师范大学,15,15,0,0.00,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S022,广东,2025,南京师范大学,18,18,0,0.00,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S022,广东,2026,南京师范大学,20,20,0,0.00,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S022,浙江,2022,南京师范大学,76,76,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,none,ok
+S022,浙江,2026,南京师范大学,86,86,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,none,ok
+S023,山东,2022,宁波大学,52,67,15,28.85,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S023,山东,2023,宁波大学,68,82,14,20.59,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S023,山东,2024,宁波大学,83,97,14,16.87,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S023,山东,2025,宁波大学,90,110,20,22.22,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S023,广东,2022,宁波大学,45,45,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S023,广东,2023,宁波大学,66,61,-5,-7.58,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=66 -> A=61，delta=-5。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S023,广东,2024,宁波大学,71,71,0,0.00,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S023,广东,2025,宁波大学,87,87,0,0.00,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S023,广东,2026,宁波大学,92,92,0,0.00,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S023,浙江,2022,宁波大学,2271,2271,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S023,浙江,2026,宁波大学,2875,2875,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S024,山东,2022,河北工业大学,67,79,12,17.91,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S024,山东,2023,河北工业大学,67,75,8,11.94,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S024,山东,2024,河北工业大学,73,86,13,17.81,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S024,山东,2025,河北工业大学,86,99,13,15.12,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S024,广东,2022,河北工业大学,23,23,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S024,广东,2023,河北工业大学,25,25,0,0.00,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=25 -> A=25，delta=+0。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,ok
+S024,广东,2024,河北工业大学,28,36,8,28.57,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S024,广东,2025,河北工业大学,45,53,8,17.78,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S024,广东,2026,河北工业大学,69,83,14,20.29,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S024,浙江,2022,河北工业大学,34,34,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S024,浙江,2026,河北工业大学,41,41,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S025,山东,2022,南京理工大学,183,193,10,5.46,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S025,山东,2023,南京理工大学,181,190,9,4.97,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S025,山东,2024,南京理工大学,184,192,8,4.35,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S025,山东,2025,南京理工大学,207,207,0,0.00,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S025,广东,2022,南京理工大学,73,73,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S025,广东,2023,南京理工大学,76,76,0,0.00,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=76 -> A=76，delta=+0。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,ok
+S025,广东,2024,南京理工大学,70,70,0,0.00,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S025,广东,2025,南京理工大学,71,71,0,0.00,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S025,广东,2026,南京理工大学,58,67,9,15.52,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S025,浙江,2022,南京理工大学,224,224,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,none,ok
+S025,浙江,2026,南京理工大学,225,225,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S026,山东,2025,南京航空航天大学,203,212,9,4.43,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S026,广东,2025,南京航空航天大学,71,83,12,16.90,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S027,山东,2025,江南大学,304,335,31,10.20,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S027,广东,2025,江南大学,40,47,7,17.50,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S028,山东,2025,西南大学,127,229,102,80.31,data/raw/sd/sd_2025_touxdang.xls,,0,none,,old_map_vs_current_official_reparse_residual; 需按原始投档表/来源URL复核，暂不标记为结构性断点,b_repro_mismatch
+S029,山东,2025,南昌大学,202,254,52,25.74,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S029,广东,2025,南昌大学,92,107,15,16.30,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S030,山东,2025,福州大学,56,72,16,28.57,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S030,广东,2025,福州大学,59,59,0,0.00,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S031,山东,2022,广东工业大学,42,42,0,0.00,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S031,山东,2023,广东工业大学,42,42,0,0.00,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S031,山东,2024,广东工业大学,61,61,0,0.00,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S031,山东,2025,广东工业大学,37,40,3,8.11,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S031,广东,2022,广东工业大学,6443,7542,1099,17.06,data/raw/gd/gd_2022_wuli.pdf,,0,none,,old_map_vs_current_official_reparse_residual; 需按原始投档表/来源URL复核，暂不标记为结构性断点,b_repro_mismatch
+S031,广东,2023,广东工业大学,7232,7075,-157,-2.17,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=7232 -> A=7075，delta=-157。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S031,广东,2024,广东工业大学,5767,6819,1052,18.24,data/raw/gd/gd_2024_wuli.pdf,,0,none,,old_map_vs_current_official_reparse_residual; 需按原始投档表/来源URL复核，暂不标记为结构性断点,b_repro_mismatch
+S031,广东,2025,广东工业大学,6000,7043,1043,17.38,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,old_map_vs_current_official_reparse_residual; 需按原始投档表/来源URL复核，暂不标记为结构性断点,b_repro_mismatch
+S031,广东,2026,广东工业大学,5556,7146,1590,28.62,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,old_map_vs_current_official_reparse_residual; 需按原始投档表/来源URL复核，暂不标记为结构性断点,b_repro_mismatch
+S031,浙江,2022,广东工业大学,18,18,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,none,ok
+S031,浙江,2026,广东工业大学,19,19,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S032,广东,2022,广州医科大学,1552,1552,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S032,广东,2023,广州医科大学,1686,1560,-126,-7.47,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=1686 -> A=1560，delta=-126。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S032,广东,2024,广州医科大学,1475,1475,0,0.00,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S032,广东,2025,广州医科大学,1530,1530,0,0.00,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S032,广东,2026,广州医科大学,1566,1566,0,0.00,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S032,浙江,2022,广州医科大学,14,14,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,none,ok
+S032,浙江,2026,广州医科大学,14,14,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,none,ok
+S033,山东,2022,东莞理工学院,15,15,0,0.00,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S033,山东,2023,东莞理工学院,15,15,0,0.00,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S033,山东,2024,东莞理工学院,15,15,0,0.00,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S033,山东,2025,东莞理工学院,15,15,0,0.00,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S033,广东,2022,东莞理工学院,2916,3247,331,11.35,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S033,广东,2023,东莞理工学院,4039,3291,-748,-18.52,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=4039 -> A=3291，delta=-748。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S033,广东,2024,东莞理工学院,3056,3394,338,11.06,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S033,广东,2025,东莞理工学院,3135,3469,334,10.65,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S033,广东,2026,东莞理工学院,3135,3499,364,11.61,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S033,浙江,2022,东莞理工学院,6,6,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,none,ok
+S033,浙江,2026,东莞理工学院,6,6,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,none,ok
+S035,山东,2022,五邑大学,5,5,0,0.00,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S035,山东,2023,五邑大学,3,3,0,0.00,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S035,山东,2024,五邑大学,3,3,0,0.00,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S035,山东,2025,五邑大学,5,5,0,0.00,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S035,广东,2022,五邑大学,3094,3094,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S035,广东,2023,五邑大学,3920,3042,-878,-22.40,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=3920 -> A=3042，delta=-878。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S035,广东,2024,五邑大学,3683,3783,100,2.72,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S035,广东,2025,五邑大学,3687,4033,346,9.38,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S035,广东,2026,五邑大学,3668,4093,425,11.59,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S036,山东,2022,广东财经大学,5,5,0,0.00,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S036,山东,2023,广东财经大学,3,3,0,0.00,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S036,山东,2024,广东财经大学,9,9,0,0.00,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S036,山东,2025,广东财经大学,14,14,0,0.00,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S036,广东,2022,广东财经大学,4080,4278,198,4.85,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S036,广东,2023,广东财经大学,5211,3352,-1859,-35.67,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=5211 -> A=3352，delta=-1859。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S036,广东,2024,广东财经大学,3454,3629,175,5.07,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S036,广东,2025,广东财经大学,3590,3807,217,6.04,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S036,广东,2026,广东财经大学,3171,3582,411,12.96,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S037,山东,2022,广东外语外贸大学,37,37,0,0.00,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S037,山东,2023,广东外语外贸大学,37,37,0,0.00,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S037,山东,2024,广东外语外贸大学,35,35,0,0.00,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S037,山东,2025,广东外语外贸大学,35,35,0,0.00,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S037,广东,2022,广东外语外贸大学,2234,2234,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S037,广东,2023,广东外语外贸大学,4059,2022,-2037,-50.18,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=4059 -> A=2022，delta=-2037。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S037,广东,2024,广东外语外贸大学,2208,2268,60,2.72,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S037,广东,2025,广东外语外贸大学,2411,2491,80,3.32,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S037,广东,2026,广东外语外贸大学,2195,2469,274,12.48,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S037,浙江,2022,广东外语外贸大学,54,54,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,none,ok
+S037,浙江,2026,广东外语外贸大学,65,65,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,none,ok
+S038,山东,2022,汕头大学,47,47,0,0.00,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S038,山东,2023,汕头大学,47,47,0,0.00,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S038,山东,2024,汕头大学,47,47,0,0.00,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S038,山东,2025,汕头大学,60,60,0,0.00,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S038,广东,2022,汕头大学,2032,2032,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S038,广东,2023,汕头大学,2912,2050,-862,-29.60,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=2912 -> A=2050，delta=-862。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S038,广东,2024,汕头大学,2027,2027,0,0.00,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S038,广东,2025,汕头大学,2091,2091,0,0.00,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S038,广东,2026,汕头大学,2028,2088,60,2.96,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S038,浙江,2022,汕头大学,42,42,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,none,ok
+S038,浙江,2026,汕头大学,42,42,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,none,ok
+S039,山东,2022,广东金融学院,8,8,0,0.00,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S039,山东,2023,广东金融学院,5,5,0,0.00,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S039,山东,2024,广东金融学院,5,5,0,0.00,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S039,山东,2025,广东金融学院,19,19,0,0.00,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S039,广东,2022,广东金融学院,4139,4415,276,6.67,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S039,广东,2023,广东金融学院,5936,3558,-2378,-40.06,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=5936 -> A=3558，delta=-2378。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S039,广东,2024,广东金融学院,4153,4451,298,7.18,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S039,广东,2025,广东金融学院,4884,5189,305,6.24,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S039,广东,2026,广东金融学院,4371,4837,466,10.66,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S039,浙江,2022,广东金融学院,16,16,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,none,ok
+S039,浙江,2026,广东金融学院,15,15,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,none,ok
+S040,山东,2022,浙江工业大学,74,74,0,0.00,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S040,山东,2023,浙江工业大学,73,77,4,5.48,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S040,山东,2024,浙江工业大学,84,88,4,4.76,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S040,山东,2025,浙江工业大学,83,88,5,6.02,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S040,广东,2022,浙江工业大学,117,117,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S040,广东,2023,浙江工业大学,117,127,10,8.55,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=117 -> A=127，delta=+10。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,ok
+S040,广东,2024,浙江工业大学,128,138,10,7.81,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S040,广东,2025,浙江工业大学,122,132,10,8.20,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S040,广东,2026,浙江工业大学,105,130,25,23.81,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S040,浙江,2022,浙江工业大学,2362,2362,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S040,浙江,2026,浙江工业大学,2544,2544,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S041,山东,2022,长沙理工大学,122,132,10,8.20,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S041,山东,2023,长沙理工大学,128,138,10,7.81,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S041,山东,2024,长沙理工大学,179,189,10,5.59,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S041,山东,2025,长沙理工大学,218,228,10,4.59,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S041,广东,2022,长沙理工大学,277,277,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S041,广东,2023,长沙理工大学,324,273,-51,-15.74,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=324 -> A=273，delta=-51。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S041,广东,2024,长沙理工大学,289,300,11,3.81,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S041,广东,2025,长沙理工大学,339,350,11,3.24,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S041,广东,2026,长沙理工大学,344,367,23,6.69,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S041,浙江,2022,长沙理工大学,97,97,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S041,浙江,2026,长沙理工大学,153,153,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S042,山东,2022,山东科技大学,4222,4942,720,17.05,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S042,山东,2023,山东科技大学,4241,4961,720,16.98,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S042,山东,2024,山东科技大学,4343,4833,490,11.28,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S042,山东,2025,山东科技大学,4404,4902,498,11.31,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S042,广东,2022,山东科技大学,8,8,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S042,广东,2023,山东科技大学,10,8,-2,-20.00,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=10 -> A=8，delta=-2。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S042,广东,2024,山东科技大学,8,8,0,0.00,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S042,广东,2025,山东科技大学,13,13,0,0.00,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S042,广东,2026,山东科技大学,13,13,0,0.00,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S042,浙江,2022,山东科技大学,50,50,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S042,浙江,2026,山东科技大学,50,50,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S043,山东,2022,武汉科技大学,82,82,0,0.00,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S043,山东,2023,武汉科技大学,79,79,0,0.00,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S043,山东,2024,武汉科技大学,94,94,0,0.00,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S043,山东,2025,武汉科技大学,54,90,36,66.67,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S043,广东,2022,武汉科技大学,78,78,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S043,广东,2023,武汉科技大学,125,78,-47,-37.60,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=125 -> A=78，delta=-47。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S043,广东,2024,武汉科技大学,91,91,0,0.00,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S043,广东,2025,武汉科技大学,70,107,37,52.86,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S043,广东,2026,武汉科技大学,66,111,45,68.18,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S043,浙江,2022,武汉科技大学,104,104,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,none,ok
+S043,浙江,2026,武汉科技大学,100,100,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S044,山东,2022,江苏大学,120,120,0,0.00,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S044,山东,2023,江苏大学,120,120,0,0.00,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S044,山东,2024,江苏大学,120,120,0,0.00,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S044,山东,2025,江苏大学,120,120,0,0.00,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S044,广东,2022,江苏大学,44,44,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S044,广东,2023,江苏大学,46,42,-4,-8.70,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=46 -> A=42，delta=-4。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,b_repro_mismatch
+S044,广东,2024,江苏大学,42,42,0,0.00,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S044,广东,2025,江苏大学,42,42,0,0.00,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S044,广东,2026,江苏大学,42,42,0,0.00,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S044,浙江,2022,江苏大学,137,137,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,none,ok
+S044,浙江,2026,江苏大学,137,137,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,none,ok
+S045,山东,2022,安徽理工大学,331,335,4,1.21,data/raw/sd/sd_2022_touxdang.xls,,0,none,,none,ok
+S045,山东,2023,安徽理工大学,351,355,4,1.14,data/raw/sd/sd_2023_touxdang.xls,,0,none,,none,ok
+S045,山东,2024,安徽理工大学,349,355,6,1.72,data/raw/sd/sd_2024_touxdang.xls,,0,none,,none,ok
+S045,山东,2025,安徽理工大学,366,372,6,1.64,data/raw/sd/sd_2025_touxdang.xls,,0,none,,none,ok
+S045,广东,2022,安徽理工大学,110,110,0,0.00,data/raw/gd/gd_2022_wuli.pdf,,0,none,,none,ok
+S045,广东,2023,安徽理工大学,106,110,4,3.77,data/raw/gd/gd_2023_wuli.pdf,,1,gd2023_physics_segment_contamination,旧解析把物理本科段后拼接的历史/艺术/体育等投档段计入；按物理本科段重算，old=106 -> A=110，delta=+4。该变化是解析错误修正，不是真实招生计划变动。,confirmed_parser_correction,ok
+S045,广东,2024,安徽理工大学,110,110,0,0.00,data/raw/gd/gd_2024_wuli.pdf,,0,none,,none,ok
+S045,广东,2025,安徽理工大学,127,127,0,0.00,data/raw/gd/gd_2025_wuli.pdf,https://eea.gd.gov.cn/attachment/0/585/585886/4746781.pdf,0,none,,none,ok
+S045,广东,2026,安徽理工大学,119,119,0,0.00,data/raw/gd/gd_2026_wuli.pdf,https://eea.gd.gov.cn/attachment/0/620/620025/4926622.pdf,0,none,,none,ok
+S045,浙江,2022,安徽理工大学,85,85,0,0.00,data/raw/zy/zhejiang_2022.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
+S045,浙江,2026,安徽理工大学,85,85,0,0.00,data/raw/zy/zhejiang_2026.xls,,0,none,,zhejiang_keyword_rule_only_A_equals_old; 普通平行志愿表未见专项行，若专项在单独批次表需另采,b_repro_mismatch
