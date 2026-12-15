@@ -8,7 +8,7 @@ import pandas as pd
 
 KEY = ["school_id", "province", "year"]
 EXTERNAL = {"S001", "S049", "S050"}
-ORDER = ["985", "211", "双一流", "本科"]
+MASKED = ["min_rank", "min_score"]
 INPUTS = KEY + ["category", "teacher_count", "student_count", "school_budget"]
 
 
@@ -18,23 +18,21 @@ def assign(schools, splitter):
     train = schools.loc[~schools.school_id.isin(val)].copy()
     if len(val) != 10 or len(train) != 34:
         raise ValueError("Unexpected school allocation")
-    ids = train.school_id.sample(frac=1, random_state=20261210).tolist()
-    categories = train.set_index("school_id").category
-    ordered = [sid for cat in ORDER for sid in ids if categories[sid] == cat]
-    folds = {sid: i % 5 for i, sid in enumerate(ordered)}
-    if set(folds) != set(train.school_id):
-        raise ValueError("Missing training fold")
+    folds = splitter._cv_folds(train, n_folds=5, seed=20261210)
+    if set(folds) != set(train.school_id) or set(folds.values()) != set(range(5)):
+        raise ValueError("Incomplete grouped cross-validation folds")
     return val, folds
 
 
 def freeze(panel, features, splitter, output, rehearsal=False):
-    if output.resolve().is_relative_to(Path.cwd().resolve()):
+    if output.resolve().is_relative_to(Path(__file__).resolve().parents[2]):
         raise ValueError("Choose a private directory outside the repository")
     if panel.duplicated(KEY).any() or panel.min_rank.isna().any() or (panel.min_rank <= 0).any():
         raise ValueError("Invalid panel keys or labels")
     if panel.category.isna().any() or panel.groupby("school_id").category.nunique().ne(1).any():
         raise ValueError("Inconsistent category")
-    if not rehearsal and (set(panel.category) != set(ORDER) or
+    if not rehearsal and (panel.school_id.isin(EXTERNAL).sum() != 114 or
+                          set(panel.category) != set(splitter.CATEGORY_ORDER) or
                           panel.loc[panel.school_id.isin(EXTERNAL), "school_budget"].isna().any()):
         raise ValueError("Wait for the four-tier panel and complete external budgets")
     pool, test = features
@@ -72,8 +70,11 @@ def freeze(panel, features, splitter, output, rehearsal=False):
             "by_category": frame.category.value_counts().to_dict(),
             "strata": (summary.category + "|" + summary.year_pattern).value_counts().to_dict()}
     # Only training rows and their folds go to C. Holdout inference runs locally.
-    blind = panel[INPUTS + ["min_rank"]].copy()
-    blind.loc[~blind.school_id.isin(folds), "min_rank"] = None
+    blind = panel[INPUTS + MASKED].copy()
+    held = ~blind.school_id.isin(folds)
+    blind.loc[held, MASKED] = None
+    if blind.loc[held, MASKED].notna().any().any():
+        raise ValueError("Unmasked holdout outcomes")
     blind.to_csv(handoff / "panel_clean_blind.csv", index=False)
     (handoff / "train.csv").write_bytes((private / "train.csv").read_bytes())
     pd.DataFrame(sorted(folds.items()), columns=["school_id", "cv_fold"]).to_csv(
