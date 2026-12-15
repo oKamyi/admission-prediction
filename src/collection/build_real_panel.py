@@ -98,6 +98,7 @@ def load_features() -> dict[str, dict]:
         for row in csv.DictReader(f):
             sid = row["school_id"].strip()
             features[sid] = {
+                "category": row.get("category", "").strip(),
                 "school_budget": row.get("school_budget_yi", "").strip(),
                 "teacher_count": row.get("teacher_count", "").strip(),
                 "student_count": row.get("student_count", "").strip(),
@@ -235,7 +236,8 @@ def build(records: list[dict], features: dict[str, dict],
             "school_budget": feat.get("school_budget", ""),
             "teacher_count": _to_int(feat.get("teacher_count", "")),
             "student_count": _to_int(feat.get("student_count", "")),
-            "category": raw.get("category", ""),
+            # 院校层次以校别特征台账为权威来源；台账缺失时才回退录取主表/锚点。
+            "category": feat.get("category") or raw.get("category", ""),
             # 追溯列
             "track": raw.get("track", ""),
             "source_type": raw.get("source_type", ""),
