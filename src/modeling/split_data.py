@@ -34,7 +34,15 @@ FEATURES_DIR = REPO_ROOT / "src" / "analysis" / "results"
 DEFAULT_OUT = REPO_ROOT / "src" / "modeling" / "results" / "splits"
 PANEL_PATH = REPO_ROOT / "data" / "processed" / "panel_from_mongo.csv"
 
-CATEGORY_ORDER = ["985", "211", "本科"]
+CATEGORY_ORDER = ["985", "211", "双一流", "本科"]
+
+
+def _category_order(schools: pd.DataFrame) -> list[str]:
+    """按 CATEGORY_ORDER 排序；层次里出现未登记的取值时排到最后，绝不静默跳过。"""
+    present = [str(c) for c in schools["category"].dropna().unique()]
+    known = [c for c in CATEGORY_ORDER if c in present]
+    unknown = sorted(c for c in present if c not in CATEGORY_ORDER)
+    return [*known, *unknown]
 
 
 def _load_inputs(features_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -165,7 +173,7 @@ def _cv_folds(schools: pd.DataFrame, n_folds: int, seed: int) -> dict[str, int]:
     folds: dict[str, int] = {}
     rng = pd.Series(schools["school_id"].tolist()).sample(frac=1, random_state=seed).tolist()
     offset = 0
-    for cat in ["985", "211", "本科"]:
+    for cat in _category_order(schools):
         ids = [
             sid
             for sid in rng
@@ -174,6 +182,9 @@ def _cv_folds(schools: pd.DataFrame, n_folds: int, seed: int) -> dict[str, int]:
         for i, sid in enumerate(ids):
             folds[sid] = (offset + i) % n_folds
         offset = (offset + len(ids)) % n_folds
+    missing = set(schools["school_id"]) - set(folds)
+    if missing:
+        raise ValueError(f"有 {len(missing)} 所训练校没有分到折号：{sorted(missing)}")
     return folds
 
 
