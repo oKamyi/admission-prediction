@@ -81,12 +81,12 @@ python -m src.analysis.plot_pca ../B-private/features
 依赖 [PR #22](https://github.com/oKamyi/admission-prediction/pull/22) 的 `src/modeling/split_data.py`。在同时包含两个模块的工作目录运行。主分支已合入四档修正。B 的入口直接调用同一模块的 `_assign_val` 和 `_cv_folds`，复用分层等距抽样和按校五折，沿用种子 20261210。种子只影响折号，不改变等距抽取的 val 名单。
 
 ```powershell
-python -m src.analysis.panel_analysis --output ../B-private/features-four
-python -m src.analysis.freeze_holdout --features ../B-private/features-four --output ../B-private/round-four
+python -m src.analysis.panel_analysis --input data/processed/panel_clean.csv --output ../B-private/features-four
+python -m src.analysis.freeze_holdout --panel data/processed/panel_clean.csv --features ../B-private/features-four --output ../B-private/round-four
 python -m src.analysis.validate_predictions --frozen ../B-private/round-four --baseline ../B-private/baseline.csv --predictions ../B-private/main.csv
 ```
 
-- 正式运行前核对 A 的 MD5。三档演练须指定仓库外尚不存在的目录并加 `--rehearsal`。正式冻结的 `rehearsal` 为 `false`。B 本地保留完整三表和 `split_manifest.json`，其中 `fold_version` 记录 `split_data.py` 的 Git blob SHA，`split_fingerprints` 记录三个集合的十二位指纹。仅将指纹和 `for_c` 中的 `train.csv`、`panel_clean_blind.csv` 交给 C。训练表每行都带按校分配的 `cv_fold`，训练指纹覆盖这一列。
+- 正式运行前按 Git blob 的原始字节核对 A 公布的 MD5，用同一份四档 CSV 重导特征和冻结划分。演练须指定仓库外尚不存在的目录并加 `--rehearsal`。正式冻结的 `rehearsal` 为 `false`。B 本地保留完整三表和 `split_manifest.json`。对外只公布三个十二位指纹、`fold_version` 和分折参数 `seed`、`n_folds`、`val_schools`。私下仅交给 C `for_c` 中的 `train.csv`、`panel_clean_blind.csv`。训练表每行都带按校分配的 `cv_fold`，训练指纹覆盖这一列。
 - 遮盖面板的 val 和 test 行会清空 `min_rank`、`min_score`、`avg_rank`、`avg_score`，训练校保留原值。训练时禁用最低分、平均位次和平均分作为预测输入。训练表中预计算的 PCA 和编码来自全池，新模型应从原始输入在每折内重做转换。
 - C 先前报告的 CV MAE（`M2_hgb·size` 15897、`M2_hgb·full` 15939、`M1_ols·base` 16549、`M1_ols·budg` 16416）均属于预冻阶段，折号版本不同，与正式结果不可比。正式冻结后用新折号重新计算。
 - B 在本地对冻结 val 运行两个已定模型，生成列顺序为 `school_id,province,year,prediction` 的两张表。评分器校验 SHA-256、主键与列名，拒绝重复写入。只回传总体、按层次及分校汇总，分校可用匿名编号。不要发送逐行答案或残差。
