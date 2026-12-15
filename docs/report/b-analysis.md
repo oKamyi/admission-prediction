@@ -8,8 +8,8 @@
 
 ```powershell
 $env:PYSPARK_SUBMIT_ARGS = '--master local[2] pyspark-shell'
-python -m src.analysis.panel_analysis --output ../B-results
-python -m src.analysis.plot_pca ../B-results
+python -m src.analysis.panel_analysis --output ../B-private/features
+python -m src.analysis.plot_pca ../B-private/features
 ```
 
 默认读 Parquet。也可以为分析脚本传入 `--input data/processed/panel_clean.csv`。绘图脚本使用 Matplotlib。本机用 3.9.1.post1 的 Windows wheel 生成图，仓库依赖文件仍为 3.9.1。Windows 本次运行使用 Java 17、Python 3.12 和 PySpark 3.5.2。
@@ -36,7 +36,7 @@ python -m src.analysis.plot_pca ../B-results
 
 ## 缺失值填补实验（课件第 73、82 页）
 
-运行 `python -m src.analysis.impute_history`，在 [历史分析表](../../src/analysis/results/imputation/historical_estimates.csv) 查看原值、分析值（_analysis）、方法（_method）和依据（_basis）。observed 为原始记录，linear 为线性插值，mean 为分组均值，missing 为仍缺失。三所外部学校不提供参照，也不填补。表中 1,604 行全部保留。该表仅用于回顾性分析，独立于训练、验证和预测。
+运行 `python -m src.analysis.impute_history`，在 本地历史分析表 `../B-private/imputation/historical_estimates.csv` 查看原值、分析值（_analysis）、方法（_method）和依据（_basis）。observed 为原始记录，linear 为线性插值，mean 为分组均值，missing 为仍缺失。三所外部学校不提供参照，也不填补。表中 1,604 行全部保留。该表仅用于回顾性分析，独立于训练、验证和预测。
 
 | 字段 | 原缺失行 | 填补行 | 剩余缺失行 | 方法 |
 | --- | ---: | ---: | ---: | --- |
@@ -56,12 +56,13 @@ python -m src.analysis.plot_pca ../B-results
 在含 B 代码与 C 划分的仓库根目录执行以下命令。也可以将参数换成按交接手册生成的新版 school_split.csv。本轮核对过新版与 C 分支 66026c2 的学校名单和折号一致。使用 A 的 d702ae8 清洗表，不读取历史填补表。
 
 ```powershell
-python -m src.analysis.panel_diagnostics --split src/modeling/results/splits/school_split.csv
+python -m src.modeling.split_data
+python -m src.analysis.panel_diagnostics --split ../B-private/splits/school_split.csv
 ```
 
 ### 哪些记录应当回查
 
-44 校共有 1,047 对同校同省相邻年份记录。排除 96 对科类名称发生变化的记录，保留 951 对。对每一省、当年、科类至少 10 对且四分位距大于零的组，计算 ln(当年位次 / 上年位次)。落在 Q1 − 1.5×IQR 以下或 Q3 + 1.5×IQR 以上的记录进入[回查清单](../../src/analysis/results/diagnostics/review_pairs.csv)。[分组计数](../../src/analysis/results/diagnostics/review_counts.csv)共标记 104 对，涉及 32 校、10 省。清单中 39 对位次数值至少翻倍或减半，标为 priority_review。8 对至少一端有计划数断点标记，不能据此推断位次变化原因。
+44 校共有 1,047 对同校同省相邻年份记录。排除 96 对科类名称发生变化的记录，保留 951 对。对每一省、当年、科类至少 10 对且四分位距大于零的组，计算 ln(当年位次 / 上年位次)。落在 Q1 − 1.5×IQR 以下或 Q3 + 1.5×IQR 以上的记录进入本地回查清单 `../B-private/diagnostics/review_pairs.csv`。[分组计数](../../src/analysis/results/diagnostics/review_counts.csv)共标记 104 对，涉及 32 校、10 省。清单中 39 对位次数值至少翻倍或减半，标为 priority_review。8 对至少一端有计划数断点标记，不能据此推断位次变化原因。
 
 例如哈工大（深圳）广东物理类从 2022 年 22,311 位到 2023 年 2,665 位，最低分从 599 变为 657。应按清单的两年来源核查校区、专业组及招生范围，再判断是否需要纠正。尚未逐条核对原始投档表，所有记录保留。
 

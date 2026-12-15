@@ -1,11 +1,11 @@
 """C 模块 · 训练 / 验证 / 测试集划分
 
-输入：B 交付的特征表（src/analysis/results/features_train.csv、features_external.csv）
-输出：src/modeling/results/splits/ 下的三份行级数据 + 学校级划分表 + manifest
+输入：B 交付的特征表（../B-private/features/features_train.csv、features_external.csv）
+输出：../B-private/splits/ 下的三份行级数据 + 学校级划分表 + manifest
 
 划分原则
 --------
-1. 测试集固定为 B 留出的三所外部验证校（S001 中山、S049 广大、S050 深大），共 59 条，
+1. 测试集固定为 B 留出的三所外部验证校（S001 中山、S049 广大、S050 深大），共 114 条，
    任何环节都不参与预处理拟合、特征选择、调参与训练。
 2. 验证集只能在 44 所训练校里按整校留出，不能按行随机抽。
    同一所学校的记录共享 teacher_count、student_count、category、pc1，按行随机切会让
@@ -13,7 +13,7 @@
 3. 留出校按 (院校层次 × 年份覆盖形态) 分层，同一层内按中位位次等距抽取，
    保证验证集在各层次、各年份形态、各位次区间上都有代表。
 4. 训练校内部再给一份 5 折分组编号（GroupKFold 等价，按校整组切、按层次分层），
-   供调参阶段交叉验证；验证集只用于最终选模型，避免在 10 所学校上反复调参。
+   供调参阶段交叉验证；验证集只用于选定模型后一次性评分，避免在 10 所学校上反复调参。
 
 复跑：
     python -m src.modeling.split_data
@@ -30,8 +30,8 @@ from pathlib import Path
 import pandas as pd
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-FEATURES_DIR = REPO_ROOT / "src" / "analysis" / "results"
-DEFAULT_OUT = REPO_ROOT / "src" / "modeling" / "results" / "splits"
+FEATURES_DIR = REPO_ROOT.parent / "B-private" / "features"
+DEFAULT_OUT = REPO_ROOT.parent / "B-private" / "splits"
 PANEL_PATH = REPO_ROOT / "data" / "processed" / "panel_from_mongo.csv"
 
 CATEGORY_ORDER = ["985", "211", "双一流", "本科"]
@@ -267,6 +267,8 @@ def main(argv: list[str] | None = None) -> int:
         df.insert(0, "split", name)
 
     out = args.output
+    if out.resolve().is_relative_to(REPO_ROOT):
+        parser.error("Use a private output directory outside the repository")
     out.mkdir(parents=True, exist_ok=True)
     train_rows.to_csv(out / "train.csv", index=False)
     val_rows.to_csv(out / "val.csv", index=False)
@@ -285,8 +287,8 @@ def main(argv: list[str] | None = None) -> int:
     manifest = {
         "generated_by": "src/modeling/split_data.py",
         "source_files": {
-            "train_pool": "src/analysis/results/features_train.csv",
-            "test": "src/analysis/results/features_external.csv",
+            "train_pool": str(args.features_dir / "features_train.csv"),
+            "test": str(args.features_dir / "features_external.csv"),
             "upstream_commit": "c896470",
         },
         "config": {
@@ -315,7 +317,7 @@ def main(argv: list[str] | None = None) -> int:
         "notes": [
             "测试集三校（中大/广大/深大）全程不参与预处理拟合、特征筛选与调参。",
             "标准化与 PCA 只能用 train.csv 拟合，val / test 只做 transform。",
-            "调参请在训练校内部按 cv_fold 做分组交叉验证，验证集只用于最终选模型。",
+            "调参请在训练校内部按 cv_fold 做分组交叉验证，验证集只用于选定模型后一次性评分。",
         ],
     }
     (out / "split_manifest.json").write_text(

@@ -89,4 +89,4 @@ def run(panel, out):
 
 
 if __name__ == "__main__":
-    run(pd.read_csv("data/processed/panel_clean.csv"), Path("src/analysis/results/imputation"))
+    run(pd.read_csv("data/processed/panel_clean.csv"), Path("../B-private/imputation"))

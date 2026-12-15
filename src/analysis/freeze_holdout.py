@@ -90,7 +90,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--panel", type=Path, default=Path("data/processed/panel_clean.csv"))
-    parser.add_argument("--features", type=Path, default=Path("src/analysis/results"))
+    parser.add_argument("--features", type=Path, default=Path("../B-private/features"))
     parser.add_argument("--rehearsal", action="store_true")
     args = parser.parse_args()
     source = pd.read_csv(args.panel)

@@ -45,3 +45,19 @@ docker-data/
 
 # ---- Streamlit ----
 .streamlit/secrets.toml
+
+# B private row-level exports, splits and evaluation artifacts
+features_train.csv
+features_external.csv
+historical_estimates.csv
+review_pairs.csv
+/src/modeling/results/splits/
+panel_clean_blind.csv
+school_split.csv
+split_manifest.json
+val_metrics.json
+residuals.csv
+**/for_c/
+**/private/val.csv
+**/private/train.csv
+**/private/test.csv

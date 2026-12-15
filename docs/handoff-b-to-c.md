@@ -2,6 +2,10 @@
 
 更新于 2026-12-15。依据 [PR #19 评审](https://github.com/oKamyi/admission-prediction/pull/19#pullrequestreview-6331886906) 和 [Issue #21 最新协议](https://github.com/oKamyi/admission-prediction/issues/21#issuecomment-7705106600)。三档版已复核。**四档版尚未冻结**，待 A 完成 [#20](https://github.com/oKamyi/admission-prediction/issues/20) 并提供底表与 MD5。
 
+## 数据隔离范围
+
+B 的逐行特征、异常回查和插值明细在仓库外生成。Git 忽略规则只能减少以后误提交的机会。A 的完整底表、旧分支和历史提交仍可查到标签。C 应在独立工作目录仅使用本轮交付的训练材料，不能把完整仓库当作盲测环境。
+
 ## 新一轮执行顺序
 
 1. B 核对新版底表和学校层次，重导特征至仓库外。原始划分名单、带答案的留出表、逐行残差均不推送。旧版三校已被查看，只作事后诊断。新 val 用于一次性评估。
@@ -23,16 +27,16 @@
 
 清洗表 `panel_clean.csv` 的 Git 文件 MD5 为 `9e897ea7e5686be0536789a74433f0b4`，全表计划数 375 条有值，1,229 条留空。考生总数和夏季考生数分列审计，混合口径的 `province_segment_count` 不参与分析或建模。
 
-训练表 Git 文件 MD5 为 `467de650ab80f91c6a298a58bc47a120`，与 main 一致。C 的 66026c2 划分脚本得到训练 1,133、验证 357、外部 114 条。Windows 下 pandas 2.2.2 默认读取会改变部分 PCA 小数末位，指纹为 0b31c1415764 / 64b7c95b0429。以相同学校名单用 `pd.read_csv(..., float_precision="round_trip")` 读取原表，按 C 的列序加 split 列，CRLF 序列化后复现 879782bac7b6 / 6d2e2c80a888。统一为 LF 后与 C 已提交的 train、val 文件逐字节相同。
+训练表 Git 文件 MD5 为 `467de650ab80f91c6a298a58bc47a120`（历史版本）。C 的 66026c2 划分脚本得到训练 1,133、验证 357、外部 114 条。Windows 下 pandas 2.2.2 默认读取会改变部分 PCA 小数末位，指纹为 0b31c1415764 / 64b7c95b0429。以相同学校名单用 `pd.read_csv(..., float_precision="round_trip")` 读取原表，按 C 的列序加 split 列，CRLF 序列化后复现 879782bac7b6 / 6d2e2c80a888。统一为 LF 后与 C 已提交的 train、val 文件逐字节相同。
 
 ## 2. 文件用途与 Spark 复现
 
-在仓库根目录运行下列命令。B 在 Windows 上用 Python 3.12、JDK 17 和 PySpark 3.5.2 实跑，结果默认按这里的命令写到仓库旁边的 `B-results`。
+在仓库根目录运行下列命令。B 在 Windows 上用 Python 3.12、JDK 17 和 PySpark 3.5.2 实跑，结果默认按这里的命令写到仓库外的 `../B-private/features`。
 
 ```powershell
 $env:PYSPARK_SUBMIT_ARGS = '--master local[2] pyspark-shell'
-python -m src.analysis.panel_analysis --output ../B-results
-python -m src.analysis.plot_pca ../B-results
+python -m src.analysis.panel_analysis --output ../B-private/features
+python -m src.analysis.plot_pca ../B-private/features
 ```
 
 | 文件 | 用途 |
@@ -44,7 +48,7 @@ python -m src.analysis.plot_pca ../B-results
 | `coverage.csv`、`pearson_train.csv` | 字段覆盖率、训练侧相关系数及每对字段的样本数 |
 | `pca_variance.csv`、`pca_weights.csv`、`figures/` | PCA 方差、权重及结果图 |
 
-本次生成的结果随分支提交到 [B 的结果目录](../src/analysis/results/)。以下材料只用于复现旧版，下一轮请使用 B 单独交付的训练数据。绘图在 Windows 上用了 Matplotlib `3.9.1.post1`，仓库依赖文件仍登记 `3.9.1`。详见 [B 分析报告和复现说明](report/b-analysis.md)。
+逐行明细仅在仓库外生成，汇总示例见 [B 的结果目录](../src/analysis/results/)。以下材料只用于复现旧版，下一轮请使用 B 单独交付的训练数据。绘图在 Windows 上用了 Matplotlib `3.9.1.post1`，仓库依赖文件仍登记 `3.9.1`。详见 [B 分析报告和复现说明](report/b-analysis.md)。
 
 ## 3. 历史特征对照（不用于新一轮选型）
 
@@ -57,7 +61,7 @@ python -m src.analysis.plot_pca ../B-results
 
 ## 4. 缺失值实验如何解读
 
-按课件第 73 页做填补，第 82 页构造分差。运行 `python -m src.analysis.impute_history` 可重建[历史分析表](../src/analysis/results/imputation/historical_estimates.csv)与[遮挡测试结果](../src/analysis/results/imputation/mask_check.csv)。原始底表和两份建模特征表均未被该实验修改。实验只使用 44 校，外部三校不提供参照，也不填补。
+按课件第 73 页做填补，第 82 页构造分差。运行 `python -m src.analysis.impute_history` 可重建本地历史分析表 `../B-private/imputation/historical_estimates.csv`与[遮挡测试结果](../src/analysis/results/imputation/mask_check.csv)。原始底表和两份建模特征表均未被该实验修改。实验只使用 44 校，外部三校不提供参照，也不填补。
 
 | 字段 | 原缺失行 | 填补行 | 仍缺失行 | 依据 |
 | --- | ---: | ---: | ---: | --- |
