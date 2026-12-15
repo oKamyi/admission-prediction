@@ -74,7 +74,7 @@ python -m src.analysis.plot_pca ../B-results
 
 ## 5. B 私下冻结与评分
 
-依赖 [PR #22](https://github.com/oKamyi/admission-prediction/pull/22) 的 `src/modeling/split_data.py`。在同时包含两个模块的工作目录运行。原脚本只遍历三个层次分配折号，若直接使用会漏掉双一流。B 的入口复用原分层等距抽样，并按 985、211、双一流、本科依次轮转分五折，沿用种子 20261210。种子只影响折号，不改变等距抽取的 val 名单。
+依赖 [PR #22](https://github.com/oKamyi/admission-prediction/pull/22) 的 `src/modeling/split_data.py`。在同时包含两个模块的工作目录运行。主分支已合入四档修正。B 的入口直接调用同一模块的 `_assign_val` 和 `_cv_folds`，复用分层等距抽样和按校五折，沿用种子 20261210。种子只影响折号，不改变等距抽取的 val 名单。
 
 ```powershell
 python -m src.analysis.panel_analysis --output ../B-private/features-four
@@ -82,7 +82,9 @@ python -m src.analysis.freeze_holdout --features ../B-private/features-four --ou
 python -m src.analysis.validate_predictions --frozen ../B-private/round-four --baseline ../B-private/baseline.csv --predictions ../B-private/main.csv
 ```
 
-- 正式运行前核对 A 的 MD5。三档调试须另用空目录并加 `--rehearsal`，不能当作正式冻结。公开版 `split_manifest.json` 仅含汇总和文件指纹。完整三表在 private，for_c 只含 train.csv、训练校 school_split.csv 和 panel_clean_blind.csv。训练表中预计算的 PCA 和编码来自全池，新模型应从原始输入在每折内重做转换。
+- 正式运行前核对 A 的 MD5。三档演练须指定仓库外尚不存在的目录并加 `--rehearsal`。正式冻结的 `rehearsal` 为 `false`。B 本地保留完整三表和 `split_manifest.json`，其中 `fold_version` 记录 `split_data.py` 的 Git blob SHA，`split_fingerprints` 记录三个集合的十二位指纹。仅将指纹和 `for_c` 中的 `train.csv`、`panel_clean_blind.csv` 交给 C。训练表每行都带按校分配的 `cv_fold`，训练指纹覆盖这一列。
+- 遮盖面板的 val 和 test 行会清空 `min_rank`、`min_score`、`avg_rank`、`avg_score`，训练校保留原值。训练时禁用最低分、平均位次和平均分作为预测输入。训练表中预计算的 PCA 和编码来自全池，新模型应从原始输入在每折内重做转换。
+- C 先前报告的 CV MAE（`M2_hgb·size` 15897、`M2_hgb·full` 15939、`M1_ols·base` 16549、`M1_ols·budg` 16416）均属于预冻阶段，折号版本不同，与正式结果不可比。正式冻结后用新折号重新计算。
 - B 在本地对冻结 val 运行两个已定模型，生成列顺序为 `school_id,province,year,prediction` 的两张表。评分器校验 SHA-256、主键与列名，拒绝重复写入。只回传总体、按层次及分校汇总，分校可用匿名编号。不要发送逐行答案或残差。
 - 这是约定下的标签隔离。历史底表已公开，训练校名单也可推断其余学校，无法保证严格双盲。应记录可见数据与事前规则。
 
@@ -93,3 +95,9 @@ B1 字段和 B2 重导已由 C 独立复跑通过。B3 维持三校，不另留 
 ## 7. 缺失处理对照
 
 评审标题提预算，正文指定招生计划。已将两项分开实跑，正文要求的计划数为主，预算作为补充。详见[报告](report/b-analysis.md#缺失处理对照)与[六组结果](../src/analysis/results/diagnostics/missing_cv.csv)。均沿用三档版 379 行，不能作为四档版最终指标。
+
+## 8. 2026-12-15 合并后演练记录
+
+基于 main 7e74e7c，在 Windows 上从 MongoDB Parquet 重跑 Spark，训练侧与外部特征表均与已交付版本逐字节一致。运行第 5 节冻结命令时使用仓库外独立目录并加 `--rehearsal`。三档训练、验证、测试分别为 1,133 / 357 / 114 行，指纹均复现。34 所训练校按 7/7/7/7/6 分折。验证和测试共 471 行的最低位次和最低分均已遮盖，训练校原值保持不变。
+
+两份模拟预测各 357 行，已通过评分入口，未产生正式模型指标。用 `python -m unittest src.analysis.test_holdout` 可复跑四档合成数据测试，覆盖遮盖、学校隔离、预测缺行和重复评分。演练目录不交给 C。正式版等待 #20。
