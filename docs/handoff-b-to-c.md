@@ -1,18 +1,14 @@
 # B 模块交接说明（Spark 分析与 PCA → C 建模）
 
-更新于 2026-12-14，依据 [Issue #13 验收清单](https://github.com/oKamyi/admission-prediction/issues/13#issuecomment-7694017030)。A 的底表版本为 `d702ae8`，B 已完成 Spark 重导、PCA 和历史缺失值实验。正式外部评估等待 C 的逐条预测。
+更新于 2026-12-15。依据 [PR #19 评审](https://github.com/oKamyi/admission-prediction/pull/19#pullrequestreview-6331886906) 和 [Issue #21 最新协议](https://github.com/oKamyi/admission-prediction/issues/21#issuecomment-7705106600)。三档版已复核。**四档版尚未冻结**，待 A 完成 [#20](https://github.com/oKamyi/admission-prediction/issues/20) 并提供底表与 MD5。
 
-## C 接手时先做这三步
+## 新一轮执行顺序
 
-1. 在包含 B 新结果和 C 建模代码的工作目录中，读取[训练侧表](../src/analysis/results/features_train.csv)、[三校外部表](../src/analysis/results/features_external.csv)和[特征清单](../src/analysis/results/feature_manifest.json)。历史填补表仅供报告和探索性图表使用。
-2. 用 C 分支 `66026c2` 的划分脚本重新生成 test。在仓库根目录执行下方命令，先写入独立目录，核对 1,133 / 357 / 114 行、`panel_cross_check.stale=false` 和下文指纹。确认后再让评估程序读取新版划分，避免误读旧的 59 行。
-3. 固定模型后再评估三校。每个模型交回一份 114 行预测，格式见第 5 节。B 将按原始位次独立复算。
+1. B 核对新版底表和学校层次，重导特征至仓库外。原始划分名单、带答案的留出表、逐行残差均不推送。旧版三校已被查看，只作事后诊断。新 val 用于一次性评估。
+2. B 按第 5 节冻结划分，发布汇总和指纹，私下给 C 训练表、训练校折号和遮盖面板。C 只能用训练校拟合与选型，不使用仓库旧表还原标签。
+3. C 按 [#21 事前声明](https://github.com/oKamyi/admission-prediction/issues/21) 做按校五折，主模型必含预算，在预算版和预算加规模版中选择。CV MAE 差距小于 1% 时按折间 MAE 标准差选更稳的一版。先确定一个基线和一个主模型，再交付模型、超参数、预处理与复跑命令。B 一次性评分，公开汇总。看到成绩后的调整单列事后分析。
 
-```powershell
-python src/modeling/split_data.py --features-dir src/analysis/results --output ../B-results/splits-114
-```
-
-## 1. 数据版本和学校划分
+## 1. 三档历史版本和学校划分（d702ae8）
 
 输入是 `data/processed/panel_from_mongo.parquet`，共 **1,604 条、47 所学校、10 个省份**。数据来源、覆盖范围和填补规则以 [A 的交接手册](handoff-a-to-bc.md) 和 [数据字典](data-dictionary.md) 为准。
 
@@ -21,9 +17,9 @@ python src/modeling/split_data.py --features-dir src/analysis/results --output .
 | 训练与内部验证 | 其余 44 所学校 | 1,490 |
 | 外部验证 | 中山大学 S001、广州大学 S049、深圳大学 S050 | 114 |
 
-外部验证集按学校整组留出，三校分别有 28、26、60 条记录。编码、标准化、PCA、模型训练和调参均在训练侧完成，三校用于模型选定后的最终验证。主键是 `school_id + province + year`。预测目标是最低录取位次 `min_rank`，值越小表示排名越靠前。
+外部验证集按学校整组留出，三校分别有 28、26、60 条记录。编码、标准化、PCA、模型训练和调参均在训练侧完成，三校现仅用于诊断。主键是 `school_id + province + year`。预测目标是最低录取位次 `min_rank`，值越小表示排名越靠前。
 
-2021–2026 年外部记录依次为 10、10、10、29、29、26 条。外部表新增 `is_proxy` 与 `confidence`，只用于溯源与分组复核。中大 16 条、广大 15 条为第三方转载，深大为 0 条。请重新生成 test，旧版缺少 55 条。
+2021–2026 年外部记录依次为 10、10、10、29、29、26 条。外部表新增 `is_proxy` 与 `confidence`，只用于溯源与分组复核。中大 16 条、广大 15 条为第三方转载，深大为 0 条。C 已重建 test，三档版指纹为 `36fa05a9894b`。四档版冻结后旧 train / val 指纹作废。
 
 清洗表 `panel_clean.csv` 的 Git 文件 MD5 为 `9e897ea7e5686be0536789a74433f0b4`，全表计划数 375 条有值，1,229 条留空。考生总数和夏季考生数分列审计，混合口径的 `province_segment_count` 不参与分析或建模。
 
@@ -42,19 +38,19 @@ python -m src.analysis.plot_pca ../B-results
 | 文件 | 用途 |
 | --- | --- |
 | `features_train.csv` | 1,490 条训练侧记录，含内部验证学校 |
-| `features_external.csv` | 用于最终预测的 114 条记录。按清单取输入列，实际位次留作对答案 |
+| `features_external.csv` | 用于三校诊断的 114 条记录。按清单取输入列，实际位次留作对答案 |
 | `feature_manifest.json` | 两版模型的输入列及其顺序、编码映射、目标列和学校划分 |
 | `rank_by_*.csv`、`matched_year_change.csv` | 分组位次统计、同省同校相邻年份对比 |
 | `coverage.csv`、`pearson_train.csv` | 字段覆盖率、训练侧相关系数及每对字段的样本数 |
 | `pca_variance.csv`、`pca_weights.csv`、`figures/` | PCA 方差、权重及结果图 |
 
-本次生成的结果随分支提交到 [B 的结果目录](../src/analysis/results/)。C 可以直接读取，也可以用同一版底表复现。绘图在 Windows 上用了 Matplotlib `3.9.1.post1`，仓库依赖文件仍登记 `3.9.1`。详见 [B 分析报告和复现说明](report/b-analysis.md)。
+本次生成的结果随分支提交到 [B 的结果目录](../src/analysis/results/)。以下材料只用于复现旧版，下一轮请使用 B 单独交付的训练数据。绘图在 Windows 上用了 Matplotlib `3.9.1.post1`，仓库依赖文件仍登记 `3.9.1`。详见 [B 分析报告和复现说明](report/b-analysis.md)。
 
-## 3. 建模时怎么用
+## 3. 历史特征对照（不用于新一轮选型）
 
 1. 从 `feature_manifest.json` 按顺序读取 `baseline_features` 或 `pca_features`。两版共用年份、省份编码、院校层次编码。原始版保留教师数和在校生数，PCA 版用 `pc1` 替代这两列。
 2. 用 `min_rank` 作标签。CSV 中形如 `6263.0` 的位次可无损转成整数。把主键保留到预测结果中以便回查。训练输入按 manifest 取列。
-3. 按[小组项目方案](project-plan.md)跑线性回归基线及随机森林或 XGBoost。原始特征版和 PCA 版用同一学校划分比较。若在训练侧做交叉验证或调参，按 `school_id` 分组，并在每折的训练侧重新执行 [fit_features](../src/analysis/panel_analysis.py)，再用该折拟合的变换处理该折验证集。上表导出的特征是用全部训练学校拟合的，适合最终训练和三校复核。
+3. 按[小组项目方案](project-plan.md)跑线性回归基线及随机森林或 XGBoost。原始特征版和 PCA 版用同一学校划分比较。若在训练侧做交叉验证或调参，按 `school_id` 分组，并在每折的训练侧重新执行 [fit_features](../src/analysis/panel_analysis.py)，再用该折拟合的变换处理该折验证集。上表导出的特征用全部训练侧学校拟合，仅用于历史复现和三校诊断。
 4. 训练完保存模型及对应的预处理，记录用的是哪一版输入列和运行命令，便于 B 重跑。
 
 本轮 PC1 解释了师资和学生规模两列 **94.25% 的方差**。原始版与 PCA 版的预测效果要通过实测比较。两版均排除预算、批次线、考生数和计划数。外部仅深大广东 2022–2026 的 5 条有计划数，其余 109 条留空。旧字段 plan_count_imputed=True 现在表示缺失。若另外做下一年预测，需要按预测时点核对输入字段的可用性。
@@ -76,33 +72,24 @@ python -m src.analysis.plot_pca ../B-results
 
 **防止数据泄漏**。分差可用行从 1,498 增至 1,554，其中 56 行带 `over_line_estimated` 标记。补分用到了真实位次，跨年插值用到了后续年份。禁止把该历史表直接拼入预测输入。若另做预算实验，每折仅用该折训练学校重新计算均值。
 
-## 5. C 交回什么，B 怎么复核
+## 5. B 私下冻结与评分
 
-- **模型与预处理**。附复跑命令、依赖版本、训练配置及实际训练和调参划分。
-- **逐条预测表**。线性基线和主模型各一份，均覆盖同样的 114 个外部主键。CSV 列为 `school_id,province,year,prediction`，预测值用位次原单位。
-- **初步评估材料**。提供 MAE、RMSE、R²，以及特征重要性、残差分析和拟展示的图，供 B 与独立结果对照。
-
-B 按实际划分检查三校有无进入训练和调参，复跑预测，然后用底表真实位次独立复算。每个模型使用单独的复核目录。
+依赖 [PR #22](https://github.com/oKamyi/admission-prediction/pull/22) 的 `src/modeling/split_data.py`。在同时包含两个模块的工作目录运行。原脚本只遍历三个层次分配折号，若直接使用会漏掉双一流。B 的入口复用原分层等距抽样，并按 985、211、双一流、本科依次轮转分五折，沿用种子 20261210。种子只影响折号，不改变等距抽取的 val 名单。
 
 ```powershell
-python -m src.analysis.validate_predictions --panel data/processed/panel_clean.csv --predictions external_predictions.csv --output ../B-results/validation-main
+python -m src.analysis.panel_analysis --output ../B-private/features-four
+python -m src.analysis.freeze_holdout --features ../B-private/features-four --output ../B-private/round-four
+python -m src.analysis.validate_predictions --frozen ../B-private/round-four --baseline ../B-private/baseline.csv --predictions ../B-private/main.csv
 ```
 
-脚本检查预测主键是否完整且唯一，输出 `metrics.json` 和 `residuals.csv`。正残差表示预测位次比实际靠后。B 对比整体、分校和按 is_proxy 分组的误差，再反馈特征重要性、残差和图表的核对意见。正式复核随 C 的模型交付开展。
+- 正式运行前核对 A 的 MD5。三档调试须另用空目录并加 `--rehearsal`，不能当作正式冻结。公开版 `split_manifest.json` 仅含汇总和文件指纹。完整三表在 private，for_c 只含 train.csv、训练校 school_split.csv 和 panel_clean_blind.csv。训练表中预计算的 PCA 和编码来自全池，新模型应从原始输入在每折内重做转换。
+- B 在本地对冻结 val 运行两个已定模型，生成列顺序为 `school_id,province,year,prediction` 的两张表。评分器校验 SHA-256、主键与列名，拒绝重复写入。只回传总体、按层次及分校汇总，分校可用匿名编号。不要发送逐行答案或残差。
+- 这是约定下的标签隔离。历史底表已公开，训练校名单也可推断其余学校，无法保证严格双盲。应记录可见数据与事前规则。
 
-验收时核对整体 114 条、分校 28 / 26 / 60 条、非转载 83 条和转载 31 条。现阶段仅用测试数据验证过脚本能拒绝少 55 条的旧格式输入、接受 114 个完整主键并分组。正式 MAE、RMSE、R² 待预测到齐后填写。外部三校不含 211 高校，且转载记录集中在中大和广大，解读结果时要说明这两项限制。
+## 6. #13 复核结论
 
-## 6. Issue #13 四项待办与复核进度（2026-12-14）
+B1 字段和 B2 重导已由 C 独立复跑通过。B3 维持三校，不另留 211。B4 分差覆盖为 1,394/1,490 和 104/114。C 已撤回旧跨省数字，以 [dispersion.csv](../src/analysis/results/diagnostics/dispersion.csv) 为准。44 校同校同年至少两省，583 行、176 组，样本对数标准差中位数 0.352 → 0.258。至少三省时为 0.355 → 0.254。五折标签对照也已复现。正式新 val 评分待四档数据和模型。
 
-| 原任务 | 本轮结果 | 后续 |
-| --- | --- | --- |
-| B1 字段适配（T-A） | 已改为两列考生人数并更新覆盖表与清单 | 随 B 分支交付 |
-| B2 外部表（T-B） | 114 行、来源列齐全，训练表未改 | C 取新版重新划分并核对指纹 |
-| B3 是否另留 211 | [PR #8 已结帖](https://github.com/oKamyi/admission-prediction/pull/8#issuecomment-7693926493)，沿用三校，不另留 S017 或 S021 | 答辩说明外部集没有 211 |
-| B4 独立验证（T-C、T-D） | 脚本已测试，完成覆盖率、跨省统计和同批换标签的线性基线 | 等 C 交 114 行逐条预测后复算正式指标 |
+## 7. 缺失处理对照
 
-[独立复核与答辩摘要](report/b-analysis.md#异常筛查与跨省比较)使用实测数据。对照 [C 的留言](https://github.com/oKamyi/admission-prediction/issues/13#issuecomment-7670675384)，分差覆盖一致。按 44 校、同校同年最少两省、有夏季人数的 583 行计算，跨省对数标准差中位数为 0.352 → 0.258，C 给出 0.378 → 0.277。方向一致，数值未对齐。请 C 提供使用的底表版本、学校和省份筛选、最少省数及标准差分母，并确认换标签实验的模型、折号与 R² 汇总方式。B 的独立基线不能替代 C 的正式评估。
-
-## 7. 待 C 决定，尚未启动
-
-是否增加预算填补对照实验？建议在 C 的 34 所训练校上沿用同一组五折、同一模型与同一位次目标，比较不加预算、按院校层次均值填补、按层次中位数填补。每折仅从拟合学校按校去重计算统计量。普通本科在 44 校中没有可用预算，请先确认是否限于有参照的层次，并让三组使用完全相同的样本。报告折外 MAE、RMSE、R² 和覆盖范围，不动外部三校。第 4 节只是对估算值本身做遮挡测试，此处模型实验等 C 确认再做。
+评审标题提预算，正文指定招生计划。已将两项分开实跑，正文要求的计划数为主，预算作为补充。详见[报告](report/b-analysis.md#缺失处理对照)与[六组结果](../src/analysis/results/diagnostics/missing_cv.csv)。均沿用三档版 379 行，不能作为四档版最终指标。

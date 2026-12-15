@@ -51,6 +51,7 @@
     "candidates_total",
     "candidates_summer"
   ],
+  "audit_note": "over_line = min_score - batch_line shares the outcome with min_rank. Audit only. Never use as a model input.",
   "external_metadata": [
     "is_proxy",
     "confidence"

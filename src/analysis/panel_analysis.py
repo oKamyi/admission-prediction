@@ -195,7 +195,9 @@ def run(spark, source, output):
     manifest = {
         "source": source.name, "label": TARGET, "keys": KEYS, "external_schools": HOLDOUT,
         "rows": counts, "category_labels_by_index": category_map, "pca_input": PCA_INPUTS,
-        "audit_numeric": AUDIT_NUMERIC, "external_metadata": metadata,
+        "audit_numeric": AUDIT_NUMERIC,
+        "audit_note": "over_line = min_score - batch_line shares the outcome with min_rank. Audit only. Never use as a model input.",
+        "external_metadata": metadata,
         "baseline_features": [*common, *PCA_INPUTS],
         "pca_features": [*common, *[f"pc{index + 1}" for index in range(keep)]],
     }

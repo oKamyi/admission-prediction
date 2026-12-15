@@ -1,7 +1,8 @@
-"""Independently score predictions against the frozen external records."""
+"""Score the frozen validation split or diagnose the three external schools."""
 
 import argparse
 import csv
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -80,12 +81,57 @@ def evaluate(panel, predictions, output):
     return result
 
 
+def score_frozen(directory, baseline, main_model):
+    """Score both fixed models together, retaining only aggregates for release."""
+    manifest = json.loads((directory / "split_manifest.json").read_text(encoding="utf-8"))
+    path = directory / "private" / "val.csv"
+    if hashlib.sha256(path.read_bytes()).hexdigest() != manifest["sha256"]["val"]:
+        raise ValueError("Frozen validation data changed")
+    labels = read_values(path, "min_rank")
+    if not labels or len(labels) != manifest["splits"]["val"]["rows"]:
+        raise ValueError("Invalid validation set")
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        categories = {tuple(row[k] for k in KEYS): row["category"] for row in csv.DictReader(stream)}
+    result = {"rehearsal": manifest["rehearsal"], "val_sha256": manifest["sha256"]["val"]}
+    for name, predictions in (("baseline", baseline), ("main_model", main_model)):
+        with predictions.open(encoding="utf-8-sig", newline="") as stream:
+            if next(csv.reader(stream)) != [*KEYS, "prediction"]:
+                raise ValueError("Expected only school_id,province,year,prediction")
+        predicted = read_values(predictions, "prediction")
+        if predicted.keys() != labels.keys():
+            raise ValueError("Predictions do not match frozen validation keys")
+
+        def summarize(keys):
+            return metrics([(labels[k], predicted[k]) for k in keys])
+
+        result[name] = {
+            "overall": summarize(labels),
+            "by_category": {cat: summarize(k for k in labels if categories[k] == cat)
+                            for cat in sorted(set(categories.values()))},
+            "by_school": {sid: summarize(k for k in labels if k[0] == sid)
+                          for sid in sorted({k[0] for k in labels})},
+        }
+    with (directory / "private" / "val_metrics.json").open("x", encoding="utf-8") as stream:
+        json.dump(result, stream, ensure_ascii=False, indent=2)
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--panel", type=Path, default=Path("data/processed/panel_clean.csv"))
     parser.add_argument("--predictions", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--frozen", type=Path)
+    parser.add_argument("--baseline", type=Path)
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    if args.frozen:
+        if not args.baseline or args.output:
+            parser.error("Frozen mode requires --baseline and writes inside --frozen")
+        result = score_frozen(args.frozen, args.baseline, args.predictions)
+        print("Validation metrics saved privately. Rehearsal:", result["rehearsal"])
+        return
+    if not args.output or args.baseline:
+        parser.error("External diagnostics require --output and no --baseline")
     result = evaluate(args.panel, args.predictions, args.output)
     print(json.dumps(result["overall"], indent=2))
 

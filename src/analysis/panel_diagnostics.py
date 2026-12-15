@@ -70,6 +70,55 @@ def dispersion(pool):
          "dispersion.csv")
 
 
+def design_matrix(df, fit):
+    x = df[["year", "teacher_count", "student_count"]].astype(float)
+    x = (x - x[fit].mean()) / x[fit].std().replace(0, 1)
+    blocks = [np.ones((len(df), 1)), x.to_numpy()]
+    for field in ["province", "category"]:
+        for level in sorted(df.loc[fit, field].unique()):
+            blocks.append(df[[field]].eq(level).to_numpy(dtype=float))
+    design = np.column_stack(blocks)
+    return design
+
+
+def compare_missing(df):
+    """Same log rank target, folds and rows. No observed values are overwritten."""
+    y = np.log(df.min_rank.to_numpy(float))
+    rows = []
+    for field in ["plan_count", "school_budget"]:
+        observed = df[field]
+        for method in ["observed_only", "mean", "median"]:
+            pred = np.full(len(df), np.nan)
+            filled = 0
+            for fold in range(5):
+                test = df.cv_fold.eq(fold).to_numpy()
+                fit = ~test
+                values = observed.copy()
+                if method != "observed_only":
+                    if field == "plan_count":
+                        # Entire school belongs to one fold. Only other observed
+                        # provincial plans of that school-year are consulted.
+                        estimates = df.groupby(GROUP)[field].transform(method)
+                    else:
+                        schools = df.loc[fit].drop_duplicates("school_id")
+                        stats = schools.groupby("category")[field].agg(method)
+                        estimates = df.category.map(stats)
+                    values = values.fillna(estimates)
+                filled += int((test & observed.isna() & values.notna()).sum())
+                # Zero contribution for unknown values, not a raw count of zero.
+                z = (values - values[fit].mean()) / values[fit].std()
+                # A missingness dummy aliases province in one training fold.
+                x = np.column_stack([design_matrix(df, fit), z.fillna(0)])
+                pred[test] = x[test] @ np.linalg.lstsq(x[fit], y[fit], rcond=None)[0]
+            if not np.isfinite(pred).all():
+                raise ValueError("Incomplete missing-value comparison")
+            score = 1 - ((pred-y)**2).sum() / ((y-y.mean())**2).sum()
+            rows.append([field, method, len(df), observed.count(), filled,
+                         observed.isna().sum()-filled, score])
+    save(pd.DataFrame(rows, columns=["field", "method", "rows", "observed", "filled",
+                                    "unresolved", "log_rank_oof_r2"]), "missing_cv.csv")
+
+
 def compare_labels(pool, split):
     # Only C's 34 training schools. One fold per school, no holdout scores.
     folds = split.loc[split.split == "train", ["school_id", "cv_fold"]]
@@ -80,18 +129,14 @@ def compare_labels(pool, split):
     for scope, labels in [("summer", ["min_rank", "rank_share"]),
                           ("matched", ["min_rank", "rank_share", "over_line"])]:
         df = train.dropna(subset=labels).reset_index(drop=True)
+        if scope == "matched":
+            compare_missing(df)
         y = np.log(df[labels].to_numpy(float))
         pred = np.full_like(y, np.nan)
         for fold in range(5):
             test = df.cv_fold.eq(fold).to_numpy()
             fit = ~test
-            x = df[["year", "teacher_count", "student_count"]].astype(float)
-            x = (x - x[fit].mean()) / x[fit].std().replace(0, 1)
-            blocks = [np.ones((len(df), 1)), x.to_numpy()]
-            for field in ["province", "category"]:
-                for level in sorted(df.loc[fit, field].unique()):
-                    blocks.append(df[[field]].eq(level).to_numpy(dtype=float))
-            design = np.column_stack(blocks)
+            design = design_matrix(df, fit)
             coef = np.linalg.lstsq(design[fit], y[fit], rcond=None)[0]
             pred[test] = design[test] @ coef
         if not np.isfinite(pred).all():
