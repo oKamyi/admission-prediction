@@ -13,7 +13,7 @@
   ],
   "rows": {
     "train": 1490,
-    "external": 59
+    "external": 114
   },
   "category_labels_by_index": {
     "province": [
@@ -39,6 +39,22 @@
   "pca_input": [
     "teacher_count",
     "student_count"
+  ],
+  "audit_numeric": [
+    "year",
+    "teacher_count",
+    "student_count",
+    "plan_count",
+    "school_budget",
+    "batch_line",
+    "over_line",
+    "candidates_total",
+    "candidates_summer"
+  ],
+  "audit_note": "over_line = min_score - batch_line shares the outcome with min_rank. Audit only. Never use as a model input.",
+  "external_metadata": [
+    "is_proxy",
+    "confidence"
   ],
   "baseline_features": [
     "year",
