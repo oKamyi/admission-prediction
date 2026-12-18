@@ -1,0 +1,54 @@
+{
+  "cold_weights": {
+    "models": [
+      "—|Shrink k=3",
+      "—|Shrink k=10",
+      "—|Shrink k=30",
+      "F3 +log比率|HGB",
+      "F1 +log预算|kNN k=30"
+    ],
+    "weights": [
+      0.65,
+      0.0,
+      0.0,
+      0.35,
+      0.0
+    ],
+    "mae_in_sample": 14246.1,
+    "nested_mae": 15063.3,
+    "nested_folds": [
+      12536.0,
+      10324.5,
+      17420.3,
+      21691.8,
+      13344.1
+    ]
+  },
+  "warm_weights": {
+    "models": [
+      "Delta Ridge λ=0.25",
+      "Delta Ridge λ=0.5",
+      "Delta HGB λ=0.5",
+      "Persistence"
+    ],
+    "weights": [
+      0.0,
+      0.4,
+      0.25,
+      0.35
+    ],
+    "mae_in_sample": 8810.0,
+    "loyo_mae": 8620.6,
+    "loyo_folds": [
+      8526.9,
+      9858.2,
+      8897.0,
+      7200.3
+    ]
+  },
+  "meta": {
+    "n": 1153,
+    "schools": 34,
+    "seed": 42
+  }
+}
