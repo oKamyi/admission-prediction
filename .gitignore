@@ -61,3 +61,10 @@ residuals.csv
 **/private/val.csv
 **/private/train.csv
 **/private/test.csv
+
+# Explicit post-evaluation release: only the manually reviewed final archive.
+!/data/evaluation/final/split_manifest.json
+!/data/evaluation/final/analysis/features_train.csv
+!/data/evaluation/final/analysis/features_external.csv
+!/data/evaluation/final/analysis/historical/historical_estimates.csv
+!/data/evaluation/final/analysis/historical/review_pairs.csv
