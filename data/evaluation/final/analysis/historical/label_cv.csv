@@ -1,0 +1,6 @@
+﻿scope,rows,schools,log_target,oof_r2
+summer,449,34,min_rank,0.6299816
+summer,449,34,rank_share,0.59053591
+matched,379,34,min_rank,0.64463281
+matched,379,34,rank_share,0.6104724
+matched,379,34,over_line,0.4694676

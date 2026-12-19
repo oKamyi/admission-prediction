@@ -1,0 +1,93 @@
+{
+  "rehearsal": false,
+  "fold_version": "9340470e6c94e9e03ebf6e34bc73954a6b6f869c",
+  "seed": 20261210,
+  "n_folds": 5,
+  "val_schools": 10,
+  "panel_cross_check": {
+    "stale": false,
+    "rows": 1604
+  },
+  "splits": {
+    "train": {
+      "rows": 1153,
+      "schools": 34,
+      "by_year": {
+        "2022": 240,
+        "2023": 247,
+        "2024": 247,
+        "2025": 328,
+        "2026": 91
+      },
+      "by_category": {
+        "211": 469,
+        "本科": 437,
+        "985": 163,
+        "双一流": 84
+      },
+      "strata": {
+        "本科|multi": 11,
+        "211|multi": 10,
+        "211|single": 4,
+        "985|single": 4,
+        "985|multi": 3,
+        "双一流|multi": 2
+      }
+    },
+    "val": {
+      "rows": 337,
+      "schools": 10,
+      "by_year": {
+        "2022": 71,
+        "2023": 68,
+        "2024": 75,
+        "2025": 94,
+        "2026": 29
+      },
+      "by_category": {
+        "本科": 119,
+        "211": 95,
+        "双一流": 71,
+        "985": 52
+      },
+      "strata": {
+        "本科|multi": 3,
+        "双一流|multi": 2,
+        "211|multi": 2,
+        "985|multi": 1,
+        "985|single": 1,
+        "211|single": 1
+      }
+    },
+    "test": {
+      "rows": 114,
+      "schools": 3,
+      "by_year": {
+        "2021": 10,
+        "2022": 10,
+        "2023": 10,
+        "2024": 29,
+        "2025": 29,
+        "2026": 26
+      },
+      "by_category": {
+        "本科": 86,
+        "985": 28
+      },
+      "strata": {
+        "本科|multi": 2,
+        "985|multi": 1
+      }
+    }
+  },
+  "split_fingerprints": {
+    "train": "7c4e88c8f06d",
+    "val": "99e600305674",
+    "test": "fe4c903e5669"
+  },
+  "sha256": {
+    "train": "7c4e88c8f06d839fd571680da0521b4027d64c4b4a99207bc52fdd1a81ef8888",
+    "val": "99e6003056741493dd3c2e268c57c2bb3ce1f67132c339599aedb73c37f69939",
+    "test": "fe4c903e5669fd0ed45cae3b932e20fa6aa1ef3596b56b8e2086e5df1df65d34"
+  }
+}
