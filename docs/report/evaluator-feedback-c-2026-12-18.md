@@ -15,7 +15,16 @@ B 在预算已补齐的训练数据上采用固定按校五折和留一校验证
 | Ridge 加预算 | 15,250 | 32.2% | 15,154 | 32.6% |
 | Ridge 加预算、规模 | 15,802 | 30.2% | 17,288 | 34.3% |
 
-来源：B 的训练侧独立复算脚本 compare_budget_versions.py（候选训练包，按校五折及留一校），基础 Ridge 可用已交付 C 的联调包中 reproduce_cold_ridge.py 复现。两脚本及结果为 B 本地训练侧记录，分级收缩留一校结果也见 C 的模型复盘报告及 cold_start.py。
+来源：[compare_budget_versions.py](../../src/analysis/compare_budget_versions.py)（固定按校五折及留一校），[reproduce_cold_ridge.py](../../src/analysis/reproduce_cold_ridge.py)（基础 Ridge 的独立留一校复算）。两脚本使用 NumPy，仅训练行参与计算。预算脚本读取面板后按训练学校及键筛选，留出与外部诊断行不参与拟合或评分。
+
+**Ridge 口径脚注：** B 的实现分别使用类别和省份的完整 one-hot 列，包含不正则化截距、其余系数 α=10 的对数目标 Ridge，并用 exp 还原原始位次。B 在冻结训练数据上再次实跑得到 MAE 15,024.08（34 校 / 1,153 行，985 档训练侧 MAE 4,952.77）。C 侧两次整校留出实现得到 25,269 和 25,426，尚未复现 B 的结果。应视作实现口径尚待对齐的独立结果，本轮替换决策不依赖该行。
+
+复现命令（完整归档见 #33，合入后可直接使用以下仓库相对路径；已有训练包也可用实际路径代替）：
+
+```bash
+python src/analysis/reproduce_cold_ridge.py --train data/evaluation/final/train.csv --out outputs/ridge_reproduction
+python src/analysis/compare_budget_versions.py --train data/evaluation/final/train.csv --old-panel data/evaluation/final/panel_clean_frozen.csv --candidate-panel data/evaluation/final/panel_clean_pr26_candidate.csv --out outputs/budget_comparison.json
+```
 
 现阶段没有充分证据替换分级收缩。加入预算、规模后，部分相对误差有所改善，MAE 可能上升，需结合两项指标判断。Ridge 为 B 的独立实现，具体预处理可能与 C 不同。
 
@@ -46,4 +55,8 @@ B 在预算已补齐的训练数据上采用固定按校五折和留一校验证
 
 ## 四、后续滚动模型
 
-本轮继续按现行方案完成 2023–2026 年逐年预测。可在训练侧模拟滚动过程，检验上一年真实位次持久化基线，以及加入预算、师资等特征的漂移模型是否提供稳定增益。新候选的选型依据为训练侧按校与时间约束下的验证结果。
+原计划按现行方案完成 2023–2026 年逐年预测。可在训练侧模拟滚动过程，检验上一年真实位次持久化基线，以及加入预算、师资等特征的漂移模型是否提供稳定增益。新候选的选型依据为训练侧按校与时间约束下的验证结果。
+
+结案更新（2026 年 12 月 19 日）：项目组已停止后续独立评测，保持现有冷启动模型，并归档完整数据（#33）。新增特征及进一步模型实验列入未来工作。
+
+
