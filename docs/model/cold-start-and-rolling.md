@@ -15,6 +15,12 @@ python src/modeling/cold_start.py --train data/real/train.csv --k 3
 
 # 滚动：2023–2026 扩张窗口回测
 python src/modeling/rolling.py --train data/real/train.csv --panel data/real/panel_clean_blind.csv
+
+# 正式预测入口：只读 year < --year 的历史标签，输出 school_id/province/year/prediction
+python src/modeling/predict_year.py --year 2026 --out submissions/predictions_2026.csv
+
+# 回归测试
+python -m unittest src.modeling.test_rolling
 ```
 
 两个脚本都只依赖训练集与面板，默认相对路径为 `data/real/`；不读取任何测试标签。
@@ -42,21 +48,26 @@ pred = exp( (n·mu + k·cm) / (n + k) )     # k = 3
 
 - 锚点三级回退：上年同校同省真实位次 → 同校最近值 → 同类别同省份中位数。
 - 漂移模型：目标为相邻年份的对数漂移，特征为 log 预算 / 教师 / 学生 / 生师比 / 生均预算 / 锚点（log1p）+ 类别与省份哑变量；预测 `pred = 锚点 · exp(0.5·Δ)`，0.5 为阻尼系数。
-- 集成：`0.35 × 持久化 + 0.40 × ΔRidge + 0.25 × ΔHGB`。
+- 类别编码：由训练侧拟合固定的 `OneHotEncoder(handle_unknown="ignore", drop="first")`，验证侧只做 transform。旧实现在训练与验证两侧各自 `get_dummies(drop_first=True)`，验证子集缺少参考类别时会把另一类别误编码成基线；2026 年验证行只含安徽 / 山东 / 广东 / 浙江四省，正好触发该问题。训练集未出现的类别行在回测/预测摘要中以 `unseen_rows` 报数（附样例键），不会被静默当成基线类别。
+- 冷启动锚点行（`anchor_level` 为 `cat_prov` / `cat` / `global`，即无本校历史）只保留锚点值，**不进漂移模型**：滚动回测只覆盖热启动行，这部分外推没有经过评估。`predict_year` 的摘要里用 `warm_rows` / `cold_rows` 分开报数。
+- 集成：`0.35 × 持久化 + 0.40 × ΔRidge + 0.25 × ΔHGB`（固定权重，交付口径）。
 
-实测（热启动 838 行，扩张窗口）：
+实测（热启动 838 行，扩张窗口；下表为编码修复后的数字）：
 
-| 方案 | 合并 MAE |
-|---|---|
-| 持久化 | 8,914 |
-| ΔRidge(α=10) | 8,853 |
-| ΔHGB | 8,912 |
-| 集成（固定权重 0.35/0.40/0.25） | 8,810 |
-| 集成（留一年嵌套权重，不带样本内信息） | 8,627 |
+| 方案 | 按行合并 MAE | 年度宏平均 MAE |
+|---|---|---|
+| 持久化 | 8,914 | 8,555 |
+| ΔRidge(α=10) | 8,864 | 8,637 |
+| ΔHGB | 8,922 | 8,565 |
+| 集成（固定权重 0.35/0.40/0.25） | 8,817 | 8,501 |
+| 集成（扩张窗口选权重，只用当年之前年份） | 8,919 | 8,666 |
 
-两个口径的差别需要说明：8,810 是固定权重在全样本上的样本内结果，8,627 是「每年只用该年之前的年份选权重」的嵌套结果，后者才是可用于对外比较的数字（报告中记为 8,621，差异来自候选模型个数不同）。
+两种指标口径不可互比：按行合并 MAE 是全部行一起算，行多的年份权重大；年度宏平均是先算每年 MAE 再对年份取平均。分年（固定权重集成 / 持久化）：2023 8,527 / 8,527（打平）、2024 9,791 / 10,025（+2.3%）、2025 8,867 / 9,021（+1.7%）、2026 6,818 / 6,648（−2.6%）。
 
-分年看，2026 年集成（7,227）差于纯锚点（6,648），但 2026 仅 91 行、为部分年份，已记入 `docs/future-work.md` 待复核。
+**权重口径修正（本次修复）**：旧文档记的 8,810 是固定权重在全样本上的结果，8,627 是「留一年嵌套」结果——后者在预测某一年时用到了该年之后的年份来选权重，属于未来信息，已作废。修复后按严格扩张窗口选权重得到 8,919，**反而不如固定权重 8,817**（2024 年起选出的权重几乎全是 ΔRidge），因此交付继续锁定固定权重，把「用历史回测结果选权重」记为不采用。
+
+分年看，2026 年集成（6,818）差于纯锚点（6,648），但 2026 仅 91 行、为部分年份，已记入 `docs/future-work.md` 待复核。
+
 
 ## 已知限制
 
@@ -69,7 +80,9 @@ pred = exp( (n·mu + k·cm) / (n + k) )     # k = 3
 | 路径 | 作用 |
 |---|---|
 | `src/modeling/cold_start.py` | 冷启动模型与留一校评测（单模型） |
-| `src/modeling/rolling.py` | 滚动阶段锚点 + 漂移集成 |
+| `src/modeling/rolling.py` | 滚动阶段锚点 + 漂移集成（含扩张窗口权重对照与输入/输出校验） |
+| `src/modeling/predict_year.py` | 正式预测入口：历史标签 + 当年特征 → 提交用四列 CSV |
+| `src/modeling/test_rolling.py` | 编码映射、空年份、非正位次、权重时间顺序、预测边界的最小回归测试 |
 | `src/analysis/school_level_gate.py` | 校级门槛：多候选对比、四道门槛、bootstrap 区间、复制增强恒等式检验 |
 | `docs/report/sdm371-model-report/results/school_gate/` | 门槛检验输出（`summary_all.json`、逐校 `school_table_*.csv`、`folds.json`） |
 | `docs/report/sdm371-model-report/results/leak_safe/` | 特征/模型族消融与 warm 回测输出 |
