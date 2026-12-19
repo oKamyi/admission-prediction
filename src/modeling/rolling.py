@@ -192,7 +192,8 @@ def delta_predict(tr, va, kind="Ridge", return_info=False):
     """预测对数漂移 Δ；样本不足 MIN_DELTA_SAMPLES 条时返回 None（调用方退回持久化）。"""
     wt = build_delta_train(tr)
     if len(wt) < MIN_DELTA_SAMPLES:
-        return (None, {"n_delta_samples": len(wt), "unseen_rows": 0}) if return_info else None
+        return (None, {"n_delta_samples": len(wt), "unseen_rows": 0, "unseen_keys": []}) \
+            if return_info else None
     va2 = va.copy()
     va2["log_prev"] = np.log(va2["anchor"].to_numpy(dtype=float))
     Xtr, Xva, unseen = build_matrix(wt, va2, NUM_FEATURES, scale=(kind == "Ridge"))
@@ -205,7 +206,11 @@ def delta_predict(tr, va, kind="Ridge", return_info=False):
     model.fit(Xtr, wt["y_delta"].to_numpy())
     pred = model.predict(Xva)
     if return_info:
-        return pred, {"n_delta_samples": len(wt), "unseen_rows": int(unseen.sum())}
+        # 未见类别行按全零基线编码：把行数与样例键带回给调用方，避免静默降级
+        idx = np.where(unseen)[0][:5]
+        keys = va2[KEY].iloc[idx].to_dict("records") if "school_id" in va2.columns else []
+        return pred, {"n_delta_samples": len(wt), "unseen_rows": int(unseen.sum()),
+                      "unseen_keys": keys}
     return pred
 
 

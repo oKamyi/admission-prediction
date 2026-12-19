@@ -183,6 +183,41 @@ class PredictYearTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             py_entry.predict_year(self.train_path, self.panel_path, 2031)
 
+    def _write_panel(self, extra, name):
+        panel = pd.concat([self.panel, extra], ignore_index=True)
+        path = os.path.join(self.tmp.name, name)
+        panel.to_csv(path, index=False)
+        return path
+
+    def test_cold_rows_keep_anchor_only(self):
+        """冷启动行（无本校历史）只保留锚点，不进漂移模型。"""
+        extra = _panel_rows(["S999"], ["广东", "山东"], [2026])
+        path = self._write_panel(extra, "panel_cold.csv")
+        out, info = py_entry.predict_year(self.train_path, path, 2026)
+        self.assertEqual(info["cold_rows"], 2)
+        self.assertEqual(info["warm_rows"], 12)
+        self.assertEqual(info["anchor_levels"].get("cat_prov"), 2)
+        for prov in ("广东", "山东"):
+            hist = self.train[(self.train["category"] == "985") & (self.train["province"] == prov)]
+            expect = int(round(float(hist["min_rank"].median())))
+            got = int(out.loc[(out["school_id"] == "S999") & (out["province"] == prov),
+                              "prediction"].iloc[0])
+            self.assertEqual(got, expect)
+            # 与同格的锚点完全一致，说明没有叠加任何漂移外推
+            self.assertEqual(got, int(round(rolling.get_anchor(
+                {"school_id": "S999", "province": prov, "category": "985"},
+                rolling.anchor_tables(self.train))[0])))
+
+    def test_unseen_category_rows_reported(self):
+        """训练集未见省份的行必须在摘要里报数，不能静默当基线。"""
+        extra = _panel_rows(["S000"], ["火星"], [2026])
+        path = self._write_panel(extra, "panel_unseen.csv")
+        out, info = py_entry.predict_year(self.train_path, path, 2026)
+        self.assertEqual(info["unseen_rows"], 1)
+        self.assertEqual(len(info["unseen_keys"]), 1)
+        self.assertEqual(info["unseen_keys"][0]["province"], "火星")
+        self.assertEqual(len(out), 13)
+
 
 if __name__ == "__main__":
     unittest.main()

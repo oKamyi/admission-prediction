@@ -48,7 +48,8 @@ pred = exp( (n·mu + k·cm) / (n + k) )     # k = 3
 
 - 锚点三级回退：上年同校同省真实位次 → 同校最近值 → 同类别同省份中位数。
 - 漂移模型：目标为相邻年份的对数漂移，特征为 log 预算 / 教师 / 学生 / 生师比 / 生均预算 / 锚点（log1p）+ 类别与省份哑变量；预测 `pred = 锚点 · exp(0.5·Δ)`，0.5 为阻尼系数。
-- 类别编码：由训练侧拟合固定的 `OneHotEncoder(handle_unknown="ignore", drop="first")`，验证侧只做 transform。旧实现在训练与验证两侧各自 `get_dummies(drop_first=True)`，验证子集缺少参考类别时会把另一类别误编码成基线；2026 年验证行只含安徽 / 山东 / 广东 / 浙江四省，正好触发该问题。
+- 类别编码：由训练侧拟合固定的 `OneHotEncoder(handle_unknown="ignore", drop="first")`，验证侧只做 transform。旧实现在训练与验证两侧各自 `get_dummies(drop_first=True)`，验证子集缺少参考类别时会把另一类别误编码成基线；2026 年验证行只含安徽 / 山东 / 广东 / 浙江四省，正好触发该问题。训练集未出现的类别行在回测/预测摘要中以 `unseen_rows` 报数（附样例键），不会被静默当成基线类别。
+- 冷启动锚点行（`anchor_level` 为 `cat_prov` / `cat` / `global`，即无本校历史）只保留锚点值，**不进漂移模型**：滚动回测只覆盖热启动行，这部分外推没有经过评估。`predict_year` 的摘要里用 `warm_rows` / `cold_rows` 分开报数。
 - 集成：`0.35 × 持久化 + 0.40 × ΔRidge + 0.25 × ΔHGB`（固定权重，交付口径）。
 
 实测（热启动 838 行，扩张窗口；下表为编码修复后的数字）：

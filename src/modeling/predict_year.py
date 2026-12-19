@@ -10,10 +10,13 @@
   avg_rank / avg_score 一律不读取（构造输入时就只取特征列），避免任何标签泄漏。
 * 锚点回退（与回测一致）：同校同省最近值 -> 同校最近值 -> 类别×省份中位数 ->
   类别中位数 -> 全局中位数；不做跨省替代。
-* 模型：ΔRidge(alpha=10) 与 ΔHGB 预测对数漂移，pred = 锚点 * exp(0.5 * Δ)；
-  样本不足时该分量退回持久化，并在输出摘要中标注。
+* 模型：ΔRidge(alpha=10) 与 ΔHGB 只作用于热启动行（anchor_level 为 school_province /
+  school），预测 pred = 锚点 * exp(0.5 * Δ)；样本不足时该分量退回持久化。
+  冷启动行（cat_prov / cat / global）只保留锚点值，不做漂移外推——这部分行未纳入
+  滚动回测评估，摘要中以 cold_rows 单独报数。
 * 集成：固定权重 0.35 / 0.40 / 0.25（交付口径，协议锁定）。
 * 输出：school_id / province / year / prediction 四列，prediction 为有限正整数值。
+* 摘要：热/冷启动行数、锚点级别分布、漂移模型状态、训练集未见类别行数（unseen_rows）。
 
 用法
 ----
@@ -41,6 +44,8 @@ TARGET_COLS = ["school_id", "province", "year", "category", "teacher_count", "st
 FEATURE_COLS = ["teacher_count", "student_count", "school_budget"]
 # 目标年份只允许读这些列；标签列一律不进入模型输入
 LABEL_COLS = ["min_rank", "min_score", "avg_rank", "avg_score"]
+# 只有这两级锚点算热启动（有本校历史），才进漂移模型；其余为冷启动锚点
+WARM_LEVELS = ("school_province", "school")
 
 
 def load_target(panel_path, year):
@@ -107,10 +112,21 @@ def predict_year(train_path, panel_path, year, damp=DAMP):
 
     tgt = derive_features(tgt)
     a = tgt["anchor"].to_numpy(dtype=float)
-    d_ridge = delta_predict(hist, tgt, "Ridge")
-    d_hgb = delta_predict(hist, tgt, "HGB")
-    p_ridge = a * np.exp(damp * d_ridge) if d_ridge is not None else a
-    p_hgb = a * np.exp(damp * d_hgb) if d_hgb is not None else a
+    warm = tgt["anchor_level"].isin(list(WARM_LEVELS)).to_numpy()
+    # 冷启动行不进漂移模型：回测只覆盖热启动行，这部分外推没有经过评估，
+    # 因此只保留锚点/冷启动估计（pred = 锚点），并在摘要里单独报数。
+    p_ridge = a.copy()
+    p_hgb = a.copy()
+    d_ridge = d_hgb = None
+    info_ridge = {"n_delta_samples": 0, "unseen_rows": 0, "unseen_keys": []}
+    info_hgb = {"n_delta_samples": 0, "unseen_rows": 0, "unseen_keys": []}
+    if warm.any():
+        d_ridge, info_ridge = delta_predict(hist, tgt[warm], "Ridge", return_info=True)
+        d_hgb, info_hgb = delta_predict(hist, tgt[warm], "HGB", return_info=True)
+        if d_ridge is not None:
+            p_ridge[warm] = a[warm] * np.exp(damp * d_ridge)
+        if d_hgb is not None:
+            p_hgb[warm] = a[warm] * np.exp(damp * d_hgb)
     pred = WEIGHTS[0] * a + WEIGHTS[1] * p_ridge + WEIGHTS[2] * p_hgb
     check_rank_output("%d 年集成预测" % year, pred, keys)
 
@@ -122,12 +138,20 @@ def predict_year(train_path, panel_path, year, damp=DAMP):
     })
     if (out["prediction"] <= 0).any():
         raise ValueError("集成预测取整后出现 <= 0 的位次")
+    unseen_rows = int(max(info_ridge["unseen_rows"], info_hgb["unseen_rows"]))
+    unseen_keys = info_ridge["unseen_keys"] or info_hgb["unseen_keys"]
     info = {
         "year": int(year),
         "n_rows": int(len(out)),
+        "warm_rows": int(warm.sum()),
+        "cold_rows": int((~warm).sum()),
+        "cold_rows_policy": "anchor_only（未进漂移模型，未纳入滚动回测）",
         "anchor_levels": tgt["anchor_level"].value_counts().to_dict(),
         "delta_ridge": "on" if d_ridge is not None else "fallback_persistence",
         "delta_hgb": "on" if d_hgb is not None else "fallback_persistence",
+        "n_delta_samples": int(info_ridge["n_delta_samples"]),
+        "unseen_rows": unseen_rows,
+        "unseen_keys": unseen_keys,
         "weights": list(WEIGHTS),
         "damp": damp,
         "history_years": sorted(hist["year"].unique().tolist()),
@@ -153,10 +177,15 @@ def main(argv=None):
 
     out, info = predict_year(args.train, args.panel, args.year)
     print("预测完成：%d 年 %d 行" % (info["year"], info["n_rows"]))
+    print("  热启动 %d 行（进漂移模型）/ 冷启动 %d 行（%s）" % (
+        info["warm_rows"], info["cold_rows"], info["cold_rows_policy"]))
     print("  锚点级别分布 %s" % info["anchor_levels"])
-    print("  漂移模型 ΔRidge=%s ΔHGB=%s｜权重 %s｜阻尼 %.2f" % (
-        info["delta_ridge"], info["delta_hgb"],
+    print("  漂移模型 ΔRidge=%s ΔHGB=%s｜漂移样本 %d｜权重 %s｜阻尼 %.2f" % (
+        info["delta_ridge"], info["delta_hgb"], info["n_delta_samples"],
         "/".join("%.2f" % w for w in info["weights"]), info["damp"]))
+    if info["unseen_rows"]:
+        print("  [警告] %d 行含训练集未见类别（已编码为基线），例如 %s" % (
+            info["unseen_rows"], info["unseen_keys"]))
     print("  历史年份 %s" % info["history_years"])
     if args.out:
         os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
