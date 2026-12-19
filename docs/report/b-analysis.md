@@ -1,5 +1,11 @@
 # B 模块 · Spark 分析、PCA 与模型复核
 
+## 防止评测数据泄露与结案归档
+
+评测阶段将 B 生成的逐行结果和完整划分保存在仓库外，只交付训练标签及遮盖留出标签的面板，预测评分由 B 独立完成。忽略规则防止常规生成文件被误提交，历史 Git 提交和 A 的完整底表仍然可追溯标签。项目按约定控制训练输入与评测信息，属于流程性防泄露。
+
+模型训练与选型结束、项目组确认停止评测后，完整冻结标签和数据分析材料由 #33 归档，供最终结果分析、汇报及复现。正式评测完成 2022 年首年冷启动，2023–2026 年无正式提交和成绩。下文为评测期间的分析记录与复现流程。
+
 输入为 A 在提交 d702ae8 更新的 MongoDB 导出底表。课程第 11 讲第 11–20、30、51–56 页介绍了本模块采用的 Spark SQL、DataFrame 和 PySpark 文件读写。第 8 讲第 32–35 页对应标准化、主成分权重和得分。
 
 ## 复现
@@ -8,8 +14,8 @@
 
 ```powershell
 $env:PYSPARK_SUBMIT_ARGS = '--master local[2] pyspark-shell'
-python -m src.analysis.panel_analysis --output ../B-results
-python -m src.analysis.plot_pca ../B-results
+python -m src.analysis.panel_analysis --output ../B-private/features
+python -m src.analysis.plot_pca ../B-private/features
 ```
 
 默认读 Parquet。也可以为分析脚本传入 `--input data/processed/panel_clean.csv`。绘图脚本使用 Matplotlib。本机用 3.9.1.post1 的 Windows wheel 生成图，仓库依赖文件仍为 3.9.1。Windows 本次运行使用 Java 17、Python 3.12 和 PySpark 3.5.2。
@@ -36,7 +42,7 @@ python -m src.analysis.plot_pca ../B-results
 
 ## 缺失值填补实验（课件第 73、82 页）
 
-运行 `python -m src.analysis.impute_history`，在 [历史分析表](../../src/analysis/results/imputation/historical_estimates.csv) 查看原值、分析值（_analysis）、方法（_method）和依据（_basis）。observed 为原始记录，linear 为线性插值，mean 为分组均值，missing 为仍缺失。三所外部学校不提供参照，也不填补。表中 1,604 行全部保留。该表仅用于回顾性分析，独立于训练、验证和预测。
+运行 `python -m src.analysis.impute_history`，在 本地历史分析表 `../B-private/imputation/historical_estimates.csv` 查看原值、分析值（_analysis）、方法（_method）和依据（_basis）。observed 为原始记录，linear 为线性插值，mean 为分组均值，missing 为仍缺失。三所外部学校不提供参照，也不填补。表中 1,604 行全部保留。该表仅用于回顾性分析，独立于训练、验证和预测。
 
 | 字段 | 原缺失行 | 填补行 | 剩余缺失行 | 方法 |
 | --- | ---: | ---: | ---: | --- |
@@ -53,15 +59,16 @@ python -m src.analysis.plot_pca ../B-results
 
 ## 异常筛查与跨省比较
 
-在含 B 代码与 C 划分的仓库根目录执行以下命令。也可以将参数换成按交接手册生成的新版 school_split.csv。本轮核对过新版与 C 分支 66026c2 的学校名单和折号一致。使用 A 的 d702ae8 清洗表，不读取历史填补表。
+以下结果使用 A 的 d702ae8 清洗表和当时的按校划分。复核时需保留对应的清洗表与分折版本。与 C 分支 `66026c2` 相比，四档分折修正后，旧面板演练中有 27/34 所训练学校变更折号。C 早先报告的 CV MAE 15897、15939、16416 和 16549 均属于预冻阶段，折号版本不同，需按正式冻结的折号重算后才能比较。
 
 ```powershell
-python -m src.analysis.panel_diagnostics --split src/modeling/results/splits/school_split.csv
+python -m src.modeling.split_data
+python -m src.analysis.panel_diagnostics --split ../B-private/splits/school_split.csv
 ```
 
 ### 哪些记录应当回查
 
-44 校共有 1,047 对同校同省相邻年份记录。排除 96 对科类名称发生变化的记录，保留 951 对。对每一省、当年、科类至少 10 对且四分位距大于零的组，计算 ln(当年位次 / 上年位次)。落在 Q1 − 1.5×IQR 以下或 Q3 + 1.5×IQR 以上的记录进入[回查清单](../../src/analysis/results/diagnostics/review_pairs.csv)。[分组计数](../../src/analysis/results/diagnostics/review_counts.csv)共标记 104 对，涉及 32 校、10 省。清单中 39 对位次数值至少翻倍或减半，标为 priority_review。8 对至少一端有计划数断点标记，不能据此推断位次变化原因。
+44 校共有 1,047 对同校同省相邻年份记录。排除 96 对科类名称发生变化的记录，保留 951 对。对每一省、当年、科类至少 10 对且四分位距大于零的组，计算 ln(当年位次 / 上年位次)。落在 Q1 − 1.5×IQR 以下或 Q3 + 1.5×IQR 以上的记录进入本地回查清单 `../B-private/diagnostics/review_pairs.csv`。[分组计数](../../src/analysis/results/diagnostics/review_counts.csv)共标记 104 对，涉及 32 校、10 省。清单中 39 对位次数值至少翻倍或减半，标为 priority_review。8 对至少一端有计划数断点标记，不能据此推断位次变化原因。
 
 例如哈工大（深圳）广东物理类从 2022 年 22,311 位到 2023 年 2,665 位，最低分从 599 变为 657。应按清单的两年来源核查校区、专业组及招生范围，再判断是否需要纠正。尚未逐条核对原始投档表，所有记录保留。
 
@@ -97,3 +104,4 @@ python -m src.analysis.panel_diagnostics --split src/modeling/results/splits/sch
 ### B 答辩摘要
 
 我们先用 Spark 按学校和省份配对，发现 951 对可比记录里有 104 对变化值得回查，全部保留。教师数和学生数高度相关，PCA 的第一主成分保留了这两列 94.25% 的方差。我们又检验了一个问题，按各省考生规模折算位次能否改善预测？跨省波动确实减小，但同批样本的线性基线没有显示出更高的 R²。三校结果只作事后诊断，且未覆盖 211 层次。新一轮将在模型确定后对整校留出的验证集评分。
+

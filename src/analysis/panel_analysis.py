@@ -210,6 +210,8 @@ def main():
     parser.add_argument("--input", type=Path, default=Path("data/processed/panel_from_mongo.parquet"))
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.output.resolve().is_relative_to(Path(__file__).resolve().parents[2]):
+        parser.error("Choose an output directory outside the repository")
     spark = SparkSession.builder.appName("SDM371-B-analysis").getOrCreate()
     try:
         spark.sparkContext.setLogLevel("WARN")

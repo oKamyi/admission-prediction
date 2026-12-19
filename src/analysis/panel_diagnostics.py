@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-OUT = Path("src/analysis/results/diagnostics")
+OUT = Path("../B-private/diagnostics")
 EXTERNAL = {"S001", "S049", "S050"}
 GROUP = ["school_id", "year"]
 

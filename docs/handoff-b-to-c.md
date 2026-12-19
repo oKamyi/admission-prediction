@@ -1,8 +1,16 @@
 # B 模块交接说明（Spark 分析与 PCA → C 建模）
 
-更新于 2026-12-15。依据 [PR #19 评审](https://github.com/oKamyi/admission-prediction/pull/19#pullrequestreview-6331886906) 和 [Issue #21 最新协议](https://github.com/oKamyi/admission-prediction/issues/21#issuecomment-7705106600)。三档版已复核。**四档版尚未冻结**，待 A 完成 [#20](https://github.com/oKamyi/admission-prediction/issues/20) 并提供底表与 MD5。
+更新于 2026-12-15。依据 [PR #19 评审](https://github.com/oKamyi/admission-prediction/pull/19#pullrequestreview-6331886906) 和 [Issue #21 最新协议](https://github.com/oKamyi/admission-prediction/issues/21#issuecomment-7705106600)。以下保留项目评测期间的历史交接流程。四档正式冻结已完成。
 
-## 新一轮执行顺序
+## 数据隔离范围
+
+评测期间，为减少测试标签泄露及行级文件误提交，B 将逐行特征、异常回查、插值明细、分折清单及含答案的留出表在仓库外生成并保存。C 的交付目录只包含带 cv_fold 的 train.csv 和遮盖四列录取标签的 panel_clean_blind.csv。完整 split_manifest.json 由 B 保留，对外在评测期间仅公布指纹和分折参数，评测侧独立接收预测与计分。
+
+这是流程性防泄露措施。Git 忽略规则只减少误提交，A 的原完整底表、旧分支和历史提交仍可追溯标签。课程项目通过约定的训练输入与独立计分控制信息边界。
+
+2026 年 12 月 19 日，模型训练与选型工作结束，项目组确认停止独立评测。正式评测只完成 2022 年，其余年份未正式提交。完整冻结标签、逐行特征及首年结果在结案后经单独审查归档至 #33（data/evaluation/final/），用于最终结果分析、课程汇报与复现。日常分析及分折仍默认输出到仓库外，避免误提交，也为未来开展新的独立评测保留流程。
+
+## 评测期间的执行顺序（历史）
 
 1. B 核对新版底表和学校层次，重导特征至仓库外。原始划分名单、带答案的留出表、逐行残差均不推送。旧版三校已被查看，只作事后诊断。新 val 用于一次性评估。
 2. B 按第 5 节冻结划分，发布汇总和指纹，私下给 C 训练表、训练校折号和遮盖面板。C 只能用训练校拟合与选型，不使用仓库旧表还原标签。
@@ -23,16 +31,16 @@
 
 清洗表 `panel_clean.csv` 的 Git 文件 MD5 为 `9e897ea7e5686be0536789a74433f0b4`，全表计划数 375 条有值，1,229 条留空。考生总数和夏季考生数分列审计，混合口径的 `province_segment_count` 不参与分析或建模。
 
-训练表 Git 文件 MD5 为 `467de650ab80f91c6a298a58bc47a120`，与 main 一致。C 的 66026c2 划分脚本得到训练 1,133、验证 357、外部 114 条。Windows 下 pandas 2.2.2 默认读取会改变部分 PCA 小数末位，指纹为 0b31c1415764 / 64b7c95b0429。以相同学校名单用 `pd.read_csv(..., float_precision="round_trip")` 读取原表，按 C 的列序加 split 列，CRLF 序列化后复现 879782bac7b6 / 6d2e2c80a888。统一为 LF 后与 C 已提交的 train、val 文件逐字节相同。
+训练表 Git 文件 MD5 为 `467de650ab80f91c6a298a58bc47a120`（历史版本）。C 的 66026c2 划分脚本得到训练 1,133、验证 357、外部 114 条。Windows 下 pandas 2.2.2 默认读取会改变部分 PCA 小数末位，指纹为 0b31c1415764 / 64b7c95b0429。以相同学校名单用 `pd.read_csv(..., float_precision="round_trip")` 读取原表，按 C 的列序加 split 列，CRLF 序列化后复现 879782bac7b6 / 6d2e2c80a888。统一为 LF 后与 C 已提交的 train、val 文件逐字节相同。
 
 ## 2. 文件用途与 Spark 复现
 
-在仓库根目录运行下列命令。B 在 Windows 上用 Python 3.12、JDK 17 和 PySpark 3.5.2 实跑，结果默认按这里的命令写到仓库旁边的 `B-results`。
+在仓库根目录运行下列命令。B 在 Windows 上用 Python 3.12、JDK 17 和 PySpark 3.5.2 实跑，结果默认按这里的命令写到仓库外的 `../B-private/features`。
 
 ```powershell
 $env:PYSPARK_SUBMIT_ARGS = '--master local[2] pyspark-shell'
-python -m src.analysis.panel_analysis --output ../B-results
-python -m src.analysis.plot_pca ../B-results
+python -m src.analysis.panel_analysis --output ../B-private/features
+python -m src.analysis.plot_pca ../B-private/features
 ```
 
 | 文件 | 用途 |
@@ -44,7 +52,7 @@ python -m src.analysis.plot_pca ../B-results
 | `coverage.csv`、`pearson_train.csv` | 字段覆盖率、训练侧相关系数及每对字段的样本数 |
 | `pca_variance.csv`、`pca_weights.csv`、`figures/` | PCA 方差、权重及结果图 |
 
-本次生成的结果随分支提交到 [B 的结果目录](../src/analysis/results/)。以下材料只用于复现旧版，下一轮请使用 B 单独交付的训练数据。绘图在 Windows 上用了 Matplotlib `3.9.1.post1`，仓库依赖文件仍登记 `3.9.1`。详见 [B 分析报告和复现说明](report/b-analysis.md)。
+逐行明细仅在仓库外生成，汇总示例见 [B 的结果目录](../src/analysis/results/)。以下材料只用于复现旧版，下一轮请使用 B 单独交付的训练数据。绘图在 Windows 上用了 Matplotlib `3.9.1.post1`，仓库依赖文件仍登记 `3.9.1`。详见 [B 分析报告和复现说明](report/b-analysis.md)。
 
 ## 3. 历史特征对照（不用于新一轮选型）
 
@@ -57,7 +65,7 @@ python -m src.analysis.plot_pca ../B-results
 
 ## 4. 缺失值实验如何解读
 
-按课件第 73 页做填补，第 82 页构造分差。运行 `python -m src.analysis.impute_history` 可重建[历史分析表](../src/analysis/results/imputation/historical_estimates.csv)与[遮挡测试结果](../src/analysis/results/imputation/mask_check.csv)。原始底表和两份建模特征表均未被该实验修改。实验只使用 44 校，外部三校不提供参照，也不填补。
+按课件第 73 页做填补，第 82 页构造分差。运行 `python -m src.analysis.impute_history` 可重建本地历史分析表 `../B-private/imputation/historical_estimates.csv`与[遮挡测试结果](../src/analysis/results/imputation/mask_check.csv)。原始底表和两份建模特征表均未被该实验修改。实验只使用 44 校，外部三校不提供参照，也不填补。
 
 | 字段 | 原缺失行 | 填补行 | 仍缺失行 | 依据 |
 | --- | ---: | ---: | ---: | --- |
@@ -77,12 +85,12 @@ python -m src.analysis.plot_pca ../B-results
 依赖 [PR #22](https://github.com/oKamyi/admission-prediction/pull/22) 的 `src/modeling/split_data.py`。在同时包含两个模块的工作目录运行。主分支已合入四档修正。B 的入口直接调用同一模块的 `_assign_val` 和 `_cv_folds`，复用分层等距抽样和按校五折，沿用种子 20261210。种子只影响折号，不改变等距抽取的 val 名单。
 
 ```powershell
-python -m src.analysis.panel_analysis --output ../B-private/features-four
-python -m src.analysis.freeze_holdout --features ../B-private/features-four --output ../B-private/round-four
+python -m src.analysis.panel_analysis --input data/processed/panel_clean.csv --output ../B-private/features-four
+python -m src.analysis.freeze_holdout --panel data/processed/panel_clean.csv --features ../B-private/features-four --output ../B-private/round-four
 python -m src.analysis.validate_predictions --frozen ../B-private/round-four --baseline ../B-private/baseline.csv --predictions ../B-private/main.csv
 ```
 
-- 正式运行前核对 A 的 MD5。三档演练须指定仓库外尚不存在的目录并加 `--rehearsal`。正式冻结的 `rehearsal` 为 `false`。B 本地保留完整三表和 `split_manifest.json`，其中 `fold_version` 记录 `split_data.py` 的 Git blob SHA，`split_fingerprints` 记录三个集合的十二位指纹。仅将指纹和 `for_c` 中的 `train.csv`、`panel_clean_blind.csv` 交给 C。训练表每行都带按校分配的 `cv_fold`，训练指纹覆盖这一列。
+- 正式运行前按 Git blob 的原始字节核对 A 公布的 MD5，用同一份四档 CSV 重导特征和冻结划分。演练须指定仓库外尚不存在的目录并加 `--rehearsal`。正式冻结的 `rehearsal` 为 `false`。B 本地保留完整三表和 `split_manifest.json`。对外只公布三个十二位指纹、`fold_version` 和分折参数 `seed`、`n_folds`、`val_schools`。私下仅交给 C `for_c` 中的 `train.csv`、`panel_clean_blind.csv`。训练表每行都带按校分配的 `cv_fold`，训练指纹覆盖这一列。
 - 遮盖面板的 val 和 test 行会清空 `min_rank`、`min_score`、`avg_rank`、`avg_score`，训练校保留原值。训练时禁用最低分、平均位次和平均分作为预测输入。训练表中预计算的 PCA 和编码来自全池，新模型应从原始输入在每折内重做转换。
 - C 先前报告的 CV MAE（`M2_hgb·size` 15897、`M2_hgb·full` 15939、`M1_ols·base` 16549、`M1_ols·budg` 16416）均属于预冻阶段，折号版本不同，与正式结果不可比。正式冻结后用新折号重新计算。
 - B 在本地对冻结 val 运行两个已定模型，生成列顺序为 `school_id,province,year,prediction` 的两张表。评分器校验 SHA-256、主键与列名，拒绝重复写入。只回传总体、按层次及分校汇总，分校可用匿名编号。不要发送逐行答案或残差。
@@ -101,3 +109,4 @@ B1 字段和 B2 重导已由 C 独立复跑通过。B3 维持三校，不另留 
 基于 main 7e74e7c，在 Windows 上从 MongoDB Parquet 重跑 Spark，训练侧与外部特征表均与已交付版本逐字节一致。运行第 5 节冻结命令时使用仓库外独立目录并加 `--rehearsal`。三档训练、验证、测试分别为 1,133 / 357 / 114 行，指纹均复现。34 所训练校按 7/7/7/7/6 分折。验证和测试共 471 行的最低位次和最低分均已遮盖，训练校原值保持不变。
 
 两份模拟预测各 357 行，已通过评分入口，未产生正式模型指标。用 `python -m unittest src.analysis.test_holdout` 可复跑四档合成数据测试，覆盖遮盖、学校隔离、预测缺行和重复评分。演练目录不交给 C。正式版等待 #20。
+

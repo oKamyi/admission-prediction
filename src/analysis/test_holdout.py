@@ -35,6 +35,8 @@ class HoldoutTest(unittest.TestCase):
             result = freeze(panel, features, split_data, root, rehearsal=True)
             self.assertTrue(result["rehearsal"])
             self.assertRegex(result["fold_version"], r"^[0-9a-f]{40}$")
+            self.assertEqual((result["seed"], result["n_folds"], result["val_schools"]),
+                             (20261210, 5, 10))
             handoff = root / "for_c"
             self.assertEqual({path.name for path in handoff.iterdir()},
                              {"train.csv", "panel_clean_blind.csv"})
