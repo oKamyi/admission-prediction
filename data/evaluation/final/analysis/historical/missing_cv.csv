@@ -1,0 +1,7 @@
+﻿field,method,rows,observed,filled,unresolved,log_rank_oof_r2
+plan_count,observed_only,379,111,0,268,0.66473843
+plan_count,mean,379,111,171,97,0.6730333
+plan_count,median,379,111,171,97,0.6730333
+school_budget,observed_only,379,136,0,243,0.60006942
+school_budget,mean,379,136,86,157,0.66017287
+school_budget,median,379,136,86,157,0.66070728
