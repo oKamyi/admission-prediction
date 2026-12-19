@@ -1,0 +1,382 @@
+{
+  "results": {
+    "shrink_k3": {
+      "candidate": "shrink_k3",
+      "baseline": "median_baseline",
+      "folds_sha256": "960176b21968c911172a2d0f614f0a3b9e1c55cf943df2d658f4d31abfcc8927",
+      "k_shrink": 3.0,
+      "kappa_size": 3.0,
+      "seed": 20221217,
+      "n_boot": 4000,
+      "thresholds": {
+        "win_rate_min": 0.7,
+        "ci_low_min": 0.55
+      },
+      "pooled_mae": {
+        "candidate": 15078.957065858716,
+        "baseline": 15831.158282740676,
+        "gain": 0.047513972347937417
+      },
+      "pooled_median_rel_error": {
+        "candidate": 0.3359697064503417,
+        "baseline": 0.3505156565279127,
+        "diff_pp": -1.4545950077571035
+      },
+      "win": {
+        "any": 24,
+        "ge5pct": 15,
+        "ge10pct": 8,
+        "lose": 10,
+        "n": 34
+      },
+      "win_rate": 0.7058823529411765,
+      "win_rate_binom_p": 0.012153255054727197,
+      "bootstrap_ci90": {
+        "win_rate": [
+          0.5588235294117647,
+          0.8235294117647058
+        ],
+        "gain": [
+          0.02821349134323381,
+          0.06909478327571109
+        ],
+        "rel_diff_pp": [
+          -4.323472655146426,
+          0.5148342166048475
+        ]
+      },
+      "by_category": {
+        "211": {
+          "schools": 14.0,
+          "win": 8.0,
+          "median_improve": 0.04
+        },
+        "985": {
+          "schools": 7.0,
+          "win": 4.0,
+          "median_improve": 0.0016
+        },
+        "双一流": {
+          "schools": 2.0,
+          "win": 2.0,
+          "median_improve": 0.0518
+        },
+        "本科": {
+          "schools": 11.0,
+          "win": 10.0,
+          "median_improve": 0.0704
+        }
+      },
+      "gate": {
+        "胜率 >= 70%": true,
+        "胜率 90% 下界 > 0.55": true,
+        "合并 MAE 增益 > 0": true,
+        "每档至少 1 所胜出": true
+      },
+      "gate_passed": true
+    },
+    "pertier_k1": {
+      "candidate": "pertier_k1",
+      "baseline": "median_baseline",
+      "folds_sha256": "960176b21968c911172a2d0f614f0a3b9e1c55cf943df2d658f4d31abfcc8927",
+      "k_shrink": 3.0,
+      "kappa_size": 3.0,
+      "seed": 20221217,
+      "n_boot": 4000,
+      "thresholds": {
+        "win_rate_min": 0.7,
+        "ci_low_min": 0.55
+      },
+      "pooled_mae": {
+        "candidate": 15061.672876972676,
+        "baseline": 15831.158282740676,
+        "gain": 0.048605755310203835
+      },
+      "pooled_median_rel_error": {
+        "candidate": 0.33018251743915095,
+        "baseline": 0.3505156565279127,
+        "diff_pp": -2.0333139088761776
+      },
+      "win": {
+        "any": 24,
+        "ge5pct": 16,
+        "ge10pct": 7,
+        "lose": 10,
+        "n": 34
+      },
+      "win_rate": 0.7058823529411765,
+      "win_rate_binom_p": 0.012153255054727197,
+      "bootstrap_ci90": {
+        "win_rate": [
+          0.5588235294117647,
+          0.8235294117647058
+        ],
+        "gain": [
+          0.02978768006381635,
+          0.06984739694060356
+        ],
+        "rel_diff_pp": [
+          -4.7819993426477545,
+          0.3528017445739392
+        ]
+      },
+      "by_category": {
+        "211": {
+          "schools": 14.0,
+          "win": 8.0,
+          "median_improve": 0.0393
+        },
+        "985": {
+          "schools": 7.0,
+          "win": 4.0,
+          "median_improve": 0.0063
+        },
+        "双一流": {
+          "schools": 2.0,
+          "win": 2.0,
+          "median_improve": 0.0587
+        },
+        "本科": {
+          "schools": 11.0,
+          "win": 10.0,
+          "median_improve": 0.0704
+        }
+      },
+      "gate": {
+        "胜率 >= 70%": true,
+        "胜率 90% 下界 > 0.55": true,
+        "合并 MAE 增益 > 0": true,
+        "每档至少 1 所胜出": true
+      },
+      "gate_passed": true
+    },
+    "size_prior": {
+      "candidate": "size_prior",
+      "baseline": "median_baseline",
+      "folds_sha256": "960176b21968c911172a2d0f614f0a3b9e1c55cf943df2d658f4d31abfcc8927",
+      "k_shrink": 3.0,
+      "kappa_size": 3.0,
+      "seed": 20221217,
+      "n_boot": 4000,
+      "thresholds": {
+        "win_rate_min": 0.7,
+        "ci_low_min": 0.55
+      },
+      "pooled_mae": {
+        "candidate": 15066.775957456151,
+        "baseline": 15831.158282740676,
+        "gain": 0.048283411209264715
+      },
+      "pooled_median_rel_error": {
+        "candidate": 0.34041773239996376,
+        "baseline": 0.3505156565279127,
+        "diff_pp": -1.0097924127948965
+      },
+      "win": {
+        "any": 24,
+        "ge5pct": 20,
+        "ge10pct": 18,
+        "lose": 10,
+        "n": 34
+      },
+      "win_rate": 0.7058823529411765,
+      "win_rate_binom_p": 0.012153255054727197,
+      "bootstrap_ci90": {
+        "win_rate": [
+          0.5882352941176471,
+          0.8235294117647058
+        ],
+        "gain": [
+          -0.04632863874046863,
+          0.13662486342970936
+        ],
+        "rel_diff_pp": [
+          -5.851309238418144,
+          3.069641952794017
+        ]
+      },
+      "by_category": {
+        "211": {
+          "schools": 14.0,
+          "win": 9.0,
+          "median_improve": 0.0862
+        },
+        "985": {
+          "schools": 7.0,
+          "win": 6.0,
+          "median_improve": 0.2096
+        },
+        "双一流": {
+          "schools": 2.0,
+          "win": 2.0,
+          "median_improve": 0.0518
+        },
+        "本科": {
+          "schools": 11.0,
+          "win": 7.0,
+          "median_improve": 0.0948
+        }
+      },
+      "gate": {
+        "胜率 >= 70%": true,
+        "胜率 90% 下界 > 0.55": true,
+        "合并 MAE 增益 > 0": true,
+        "每档至少 1 所胜出": true
+      },
+      "gate_passed": true
+    },
+    "kernel_size_h020": {
+      "candidate": "kernel_size_h020",
+      "baseline": "median_baseline",
+      "folds_sha256": "960176b21968c911172a2d0f614f0a3b9e1c55cf943df2d658f4d31abfcc8927",
+      "k_shrink": 3.0,
+      "kappa_size": 3.0,
+      "seed": 20221217,
+      "n_boot": 4000,
+      "thresholds": {
+        "win_rate_min": 0.7,
+        "ci_low_min": 0.55
+      },
+      "pooled_mae": {
+        "candidate": 15446.97146429475,
+        "baseline": 15831.158282740676,
+        "gain": 0.024267764340703546
+      },
+      "pooled_median_rel_error": {
+        "candidate": 0.34721465803248297,
+        "baseline": 0.3505156565279127,
+        "diff_pp": -0.3300998495429752
+      },
+      "win": {
+        "any": 20,
+        "ge5pct": 15,
+        "ge10pct": 12,
+        "lose": 14,
+        "n": 34
+      },
+      "win_rate": 0.5882352941176471,
+      "win_rate_binom_p": 0.19576415256597102,
+      "bootstrap_ci90": {
+        "win_rate": [
+          0.4411764705882353,
+          0.7352941176470589
+        ],
+        "gain": [
+          -0.03652841047648768,
+          0.07956479791861794
+        ],
+        "rel_diff_pp": [
+          -3.1268540365916504,
+          2.052140441321339
+        ]
+      },
+      "by_category": {
+        "211": {
+          "schools": 14.0,
+          "win": 5.0,
+          "median_improve": -0.0064
+        },
+        "985": {
+          "schools": 7.0,
+          "win": 6.0,
+          "median_improve": 0.2113
+        },
+        "双一流": {
+          "schools": 2.0,
+          "win": 2.0,
+          "median_improve": 0.0518
+        },
+        "本科": {
+          "schools": 11.0,
+          "win": 7.0,
+          "median_improve": 0.0796
+        }
+      },
+      "gate": {
+        "胜率 >= 70%": false,
+        "胜率 90% 下界 > 0.55": false,
+        "合并 MAE 增益 > 0": true,
+        "每档至少 1 所胜出": true
+      },
+      "gate_passed": false
+    },
+    "year_decay08": {
+      "candidate": "year_decay08",
+      "baseline": "median_baseline",
+      "folds_sha256": "960176b21968c911172a2d0f614f0a3b9e1c55cf943df2d658f4d31abfcc8927",
+      "k_shrink": 3.0,
+      "kappa_size": 3.0,
+      "seed": 20221217,
+      "n_boot": 4000,
+      "thresholds": {
+        "win_rate_min": 0.7,
+        "ci_low_min": 0.55
+      },
+      "pooled_mae": {
+        "candidate": 15156.534882042279,
+        "baseline": 15831.158282740676,
+        "gain": 0.04261364763397513
+      },
+      "pooled_median_rel_error": {
+        "candidate": 0.3304002603984007,
+        "baseline": 0.3505156565279127,
+        "diff_pp": -2.0115396129512018
+      },
+      "win": {
+        "any": 21,
+        "ge5pct": 14,
+        "ge10pct": 5,
+        "lose": 13,
+        "n": 34
+      },
+      "win_rate": 0.6176470588235294,
+      "win_rate_binom_p": 0.11474050651304424,
+      "bootstrap_ci90": {
+        "win_rate": [
+          0.47058823529411764,
+          0.7647058823529411
+        ],
+        "gain": [
+          0.018606387477688162,
+          0.0667532492503637
+        ],
+        "rel_diff_pp": [
+          -4.074430139139832,
+          0.7646917209833962
+        ]
+      },
+      "by_category": {
+        "211": {
+          "schools": 14.0,
+          "win": 7.0,
+          "median_improve": 0.0047
+        },
+        "985": {
+          "schools": 7.0,
+          "win": 4.0,
+          "median_improve": 0.0455
+        },
+        "双一流": {
+          "schools": 2.0,
+          "win": 2.0,
+          "median_improve": 0.0273
+        },
+        "本科": {
+          "schools": 11.0,
+          "win": 8.0,
+          "median_improve": 0.0616
+        }
+      },
+      "gate": {
+        "胜率 >= 70%": false,
+        "胜率 90% 下界 > 0.55": false,
+        "合并 MAE 增益 > 0": true,
+        "每档至少 1 所胜出": true
+      },
+      "gate_passed": false
+    }
+  },
+  "replication_noop_max_rel_diff": 3.552713678800501e-15,
+  "n_candidates_compared": 5,
+  "multiple_comparison_note": "本轮比较了 5 个候选，未做校正，只用于方向筛选"
+}
