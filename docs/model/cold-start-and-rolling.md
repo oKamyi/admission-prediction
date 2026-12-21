@@ -10,11 +10,11 @@
 ## 运行
 
 ```bash
-# 冷启动：留一校评测
-python src/modeling/cold_start.py --train data/real/train.csv --k 3
+# 冷启动：留一校评测（缺省读 #33 归档 data/evaluation/final/train.csv）
+python src/modeling/cold_start.py --k 3
 
-# 滚动：2023–2026 扩张窗口回测
-python src/modeling/rolling.py --train data/real/train.csv --panel data/real/panel_clean_blind.csv
+# 滚动：2023–2026 扩张窗口回测（缺省读归档 train.csv + PR26 候选面板）
+python src/modeling/rolling.py
 
 # 正式预测入口：只读 year < --year 的历史标签，输出 school_id/province/year/prediction
 python src/modeling/predict_year.py --year 2026 --out submissions/predictions_2026.csv
@@ -23,7 +23,7 @@ python src/modeling/predict_year.py --year 2026 --out submissions/predictions_20
 python -m unittest src.modeling.test_rolling
 ```
 
-两个脚本都只依赖训练集与面板，默认相对路径为 `data/real/`；不读取任何测试标签。
+三个入口默认读 `data/evaluation/final/` 的 #33 结案归档，按仓库可直接运行；评测期私有训练包可用 `--train` / `--panel` 覆盖。`rolling.py` 只从面板取 `school_budget`，不把留出行的标签并入训练；归档含完整留出标签，仅作结案后复现与结果分析，不得据此重新选型。
 
 ## 冷启动：分级收缩
 
@@ -73,7 +73,7 @@ pred = exp( (n·mu + k·cm) / (n + k) )     # k = 3
 
 - 冷启动预测是 `(类别, 省份)` 的函数，同格内的不同学校得到同一预测值；这是 2022 提交「无法区分同层次院校」的直接原因。
 - 滚动模型继承锚点误差；锚点缺失或错误时回退到类别统计量，误差会放大。
-- 本地无留出集标签，任何测试集分数都无法复算。
+- 评测期本地无留出集标签；2026-12-19 结案后 #33 已归档完整冻结标签（`data/evaluation/final/val.csv`，337 行 / 10 校）与 2022 评分（`score_2022.json`、`submission_2022.csv`）。用归档文件可复算 2022 年 8 校 71 行 MAE = 13,943.45。归档只用于结案后的结果分析，不用于重新选型。
 
 ## 相关脚本与结果
 
@@ -85,10 +85,11 @@ pred = exp( (n·mu + k·cm) / (n + k) )     # k = 3
 | `src/modeling/test_rolling.py` | 编码映射、空年份、非正位次、权重时间顺序、预测边界的最小回归测试 |
 | `src/analysis/school_level_gate.py` | 校级门槛：多候选对比、四道门槛、bootstrap 区间、复制增强恒等式检验 |
 | `docs/report/sdm371-model-report/results/school_gate/` | 门槛检验输出（`summary_all.json`、逐校 `school_table_*.csv`、`folds.json`） |
-| `docs/report/sdm371-model-report/results/leak_safe/` | 特征/模型族消融与 warm 回测输出 |
+| `docs/report/sdm371-model-report/results/leak_safe/` | 特征/模型族消融与 warm 回测输出（warm 三个文件为旧四模型快照，已作废，见目录 README） |
+| `data/evaluation/final/` | 结案归档（#33）：完整冻结划分、标签与 2022 评分 |
 
 ```bash
-python src/analysis/school_level_gate.py --train data/real/train.csv --out outputs/school_gate
+python src/analysis/school_level_gate.py --out outputs/school_gate
 ```
 
-该校验脚本默认路径与 `cold_start.py` 一致，均指向 `data/real/train.csv`，需先从训练包放入该文件；**不要**指向 `data/processed/panel_clean.csv`，该文件含留出年份标签。
+该校验脚本默认路径与 `cold_start.py` 一致，均指向 #33 归档 `data/evaluation/final/train.csv`；**不要**指向 `data/processed/panel_clean.csv`（旧口径、含留出年份标签）或归档面板的留出行。

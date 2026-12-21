@@ -10,10 +10,10 @@
 | val.csv | 10 校、337 行，内部留出集 |
 | test.csv | 3 校、114 行，外部诊断集 |
 | split_manifest.json | 原正式冻结划分及指纹 |
-| panel_clean_frozen.csv | 2026-12-15 原冻结面板，47 校、1,604 行，703 行有预算 |
-| panel_clean_pr26_candidate.csv | PR #26 候选面板，47 校、1,604 行，预算全覆盖；候选来源凭据尚未完结 |
+| panel_clean_frozen.csv | 2026-12-15 原冻结面板，47 校、1,604 行，703 行有预算（旧口径，仅历史复现） |
+| panel_clean_pr26_candidate.csv | PR #26 候选面板，47 校、1,604 行，预算 1,604/1,604；来源凭据已于 2026-12-19 随 PR #26 复核合并（24 校 2024 决算 PDF SHA256 留档），归档面板未随合并重生成 |
 | training_candidate_covariates.csv | 训练侧新增候选特征 |
-| analysis/ | 候选面板的 Spark 特征、覆盖率、PCA、相关性及分组统计；features_train.csv 是划分前的 1,490 行内部面板特征，不可直接作为冻结训练集 |
+| analysis/ | 旧 44 校 1,490 行内部面板的 Spark 特征、覆盖率、PCA、相关性与分组统计（预算 589/1,490），不代表 PR26 候选面板；features_train.csv 同样不可直接作为冻结训练集 |
 | analysis/historical/ | #24 移出的早期逐行诊断、历史插值和相应统计，保留原实验口径，仅用于事后复现和历史对照 |
 | score_2022.json | 正式完成的首年评测结果，含总体及分档汇总 |
 | submission_2022.csv | 已锁定并评分的首年正式预测，SHA256 与评分记录相符 |

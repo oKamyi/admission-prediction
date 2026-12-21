@@ -126,8 +126,8 @@ footer .sources .src-url{display:block;margin-top:2px;font-family:var(--mono);fo
   <h1>录取位次预测：模型原理、消融实验与评测复盘</h1>
   <p class="sub">冷启动用「类别 × 省份」对数收缩，第二年起用「上年锚点 + 漂移模型」集成。本报告记录两阶段的差异与原因、全部消融结果、评测方反馈的口径解读，以及针对评测建议所做的六项验证——结论是建议方向无效，维持原权重。</p>
   <div class="meta">
-    <span>版本 <b>v1.0</b></span>
-    <span>日期 <b>2026-12-18</b></span>
+    <span>版本 <b>v1.1</b></span>
+    <span>日期 <b>2026-12-21</b></span>
     <span>训练数据 <b>1153 行 / 34 校 / 2022–2026</b></span>
     <span>留出 <b>71 行 / 8 校 / 2022</b></span>
   </div>
@@ -136,12 +136,12 @@ footer .sources .src-url{display:block;margin-top:2px;font-family:var(--mono);fo
 <!-- ===================== 摘要 ===================== -->
 <section id="summary">
   <h2><span class="num">00</span>摘要</h2>
-  <p class="lead">四个数字概括当前状态：模型在训练侧相对中位数基线有稳定增益，在评测方留出集上拿到 13,943 位，但该数值本地无法复算，且其分组结论在 8 所学校的规模下不足以支撑任何改版决策。</p>
+  <p class="lead">四个数字概括当前状态：模型在训练侧相对中位数基线有稳定增益，在评测方留出集上拿到 13,943 位；该数值在结案归档后可本地复算一致，但其分组结论在 8 所学校的规模下不足以支撑任何改版决策。</p>
 
   <div class="metrics">
     <div class="metric">
       <div class="v">13,943<small>位</small></div>
-      <div class="k">2022 留出集 MAE<br>评测方口径，本地无标签</div>
+      <div class="k">2022 留出集 MAE<br>评测方口径，归档后可复算</div>
     </div>
     <div class="metric">
       <div class="v">+4.75<small>%</small></div>
@@ -166,7 +166,7 @@ footer .sources .src-url{display:block;margin-top:2px;font-family:var(--mono);fo
 
   <div class="note">
     <span class="t">本报告的口径边界</span>
-    <p>留出的 8 所校在面板 318 行中标签为 0 条，本地<strong>无法计算也无法复核</strong>任何测试集分数。文中 13,943 / 6.6% / 23.90% 等数字均为引用评测方结论；训练侧数字（15,079、24/34、各档 MAE）均由本地冻结折复算，可独立验证。</p>
+    <p>评测期内留出的 8 所校在面板 318 行中标签为 0 条，模型训练与选型在盲测条件下完成。2026-12-19 评测结案后，#33 已把完整冻结标签与结果归档到 <code>data/evaluation/final/</code>：<code>val.csv</code> 337 行 / 10 校标签齐全，<code>submission_2022.csv</code> 与 <code>score_2022.json</code> 一并入档（<code>SHA256SUMS.txt</code> 33 项全部校验通过）。用归档文件在本地复算 2022 年 8 校 71 行，MAE = 13,943.45，与评测方数字一致；文中 6.6% / 23.90% 等派生比例同样可复算。归档属于结案后的结果分析，不改变评测期一次性评分的性质。</p>
   </div>
 </section>
 
@@ -181,8 +181,8 @@ footer .sources .src-url{display:block;margin-top:2px;font-family:var(--mono);fo
       <thead><tr><th>数据集</th><th class="n">行数</th><th class="n">学校</th><th>年份</th><th>标签可见性</th></tr></thead>
       <tbody>
         <tr><td>训练集 train.csv</td><td class="n">1,153</td><td class="n">34</td><td>2022–2026</td><td>全量可见（2022: 240 / 2023: 247 / 2024: 247 / 2025: 328 / 2026: 91）</td></tr>
-        <tr><td>留出（测试）学校</td><td class="n">318</td><td class="n">8</td><td>2022–2026</td><td><strong>0 条标签</strong>，全部遮盖</td></tr>
-        <tr><td>2022 正式提交</td><td class="n">71</td><td class="n">8</td><td>2022</td><td>待评测方回传</td></tr>
+        <tr><td>留出（测试）学校</td><td class="n">318</td><td class="n">8</td><td>2022–2026</td><td>评测期遮盖；结案归档后标签可见（val.csv 337 行 / 10 校）</td></tr>
+        <tr><td>2022 正式提交</td><td class="n">71</td><td class="n">8</td><td>2022</td><td>已回传并计分（MAE 13,943.45）</td></tr>
         <tr><td>warm 滚动（2023–2026）</td><td class="n">838</td><td class="n">34</td><td>2023–2026</td><td>训练集内可见，按年扩张窗口验证</td></tr>
       </tbody>
     </table>
@@ -192,7 +192,7 @@ footer .sources .src-url{display:block;margin-top:2px;font-family:var(--mono);fo
   <ul>
     <li><strong>每个学校都出现在全部 10 个省份。</strong>所以「学校」与「省份」不是层级包含关系，而是两个交叉维度；34 校 × 10 省 × 2–5 年构成面板，学校内部的行高度相关（ICC 0.842）。</li>
     <li><strong>留出集只有 8 所学校，且每档学校数极不均衡</strong>：985 只有 1 所（9 行）、211 两所（19 行）、双一流两所（15 行）、本科三所（28 行）。任何按档比较的结论，实际样本都是 1–3 所校。</li>
-    <li><strong>学校预算是「校级常数」，不是逐年预算。</strong>全部实验使用的 C-training-PR26-CANDIDATE 包里预算<strong>100% 可用</strong>（47 校 × 2022–2026，每校只有一个取值），它是学校属性质而非年度投入；教师数、学生数同样 100%。所以「不加预算」不是覆盖率问题，而是它等于学校身份。</li>
+    <li><strong>学校预算是「校级常数」，不是逐年预算。</strong>全部实验使用的 C-training-PR26-CANDIDATE 包（同 #33 归档的 <code>panel_clean_pr26_candidate.csv</code>）里预算<strong>100% 可用</strong>（47 校 × 2022–2026，每校只有一个取值），它是学校属性质而非年度投入；教师数、学生数同样 100%。所以「不加预算」不是覆盖率问题，而是它等于学校身份。</li>
   </ul>
 
   <div class="note">
@@ -256,7 +256,7 @@ pred = exp( <span class="h">( n_cp · μ_cp + k · μ_c ) / ( n_cp + k )</span> 
         <tr><td>特征</td><td>category × province</td><td>锚点 + log 预算 / log 教师数 / log 学生数 / log 生师比 / log 生均预算 / log 上年位次</td></tr>
         <tr><td>模型</td><td>Shrink k=3，单模型，权重 1.00</td><td>0.35 × 锚点 + 0.40 × ΔRidge(α=10) + 0.25 × ΔHGB</td></tr>
         <tr><td>预测目标</td><td>位次的<strong>水平</strong></td><td>相对锚点的<strong>对数漂移</strong>（exp(0.5·Δ) 阻尼）</td></tr>
-        <tr><td>权重依据</td><td>嵌套 5 折 15,063 ≈ 单模型 15,065，故不集成</td><td>LOYO 8,621 vs 持久化 8,914（+3.3%），权重在原始位次尺度按 MAE 优化</td></tr>
+        <tr><td>权重依据</td><td>嵌套 5 折 15,063 ≈ 单模型 15,065，故不集成</td><td>LOYO 集成 8,817 vs 持久化 8,914（−1.1%）；固定权重按协议锁定，扩张窗口选权重 8,919 未采用</td></tr>
         <tr><td>缺失兜底</td><td>格子缺失 → 回落到类别均值</td><td>锚点缺失 → 同校中位数 → 类别×省份中位数 → 回落冷启动</td></tr>
         <tr><td>主要风险</td><td>同格同值，无法区分学校</td><td>锚点本身有误时误差被继承；2026 年出现反向</td></tr>
       </tbody>
@@ -342,27 +342,32 @@ pred = exp( <span class="h">( n_cp · μ_cp + k · μ_c ) / ( n_cp + k )</span> 
   <h3>5.4 warm 阶段：锚点、漂移与集成</h3>
   <div class="table-wrap">
     <table>
-      <caption>表 7 · warm LOYO（2023–2026，838 行）</caption>
-      <thead><tr><th>方案</th><th class="n">MAE</th><th class="n">中位相对误差</th><th class="n">R²（log）</th><th>判定</th></tr></thead>
+      <caption>表 7 · warm LOYO（2023–2026，838 行；v1.1 按 #34 修复后口径更新）</caption>
+      <thead><tr><th>方案</th><th class="n">按行合并 MAE</th><th class="n">年度宏平均 MAE</th><th>判定</th></tr></thead>
       <tbody>
-        <tr><td>冷启动模型直接沿用</td><td class="n">15,585</td><td class="n">26.9%</td><td class="n">0.762</td><td><span class="pill bad">不可用</span></td></tr>
-        <tr><td>持久化（上年同校同省）</td><td class="n">8,914</td><td class="n">12.5%</td><td class="n">0.901</td><td><span class="pill ok">强基线</span></td></tr>
-        <tr><td>两年锚点均值</td><td class="n">9,196</td><td class="n">14.8%</td><td class="n">0.900</td><td>—</td></tr>
-        <tr><td>ΔRidge λ=0.5</td><td class="n">8,853</td><td class="n">12.4%</td><td class="n">0.903</td><td>+0.7%</td></tr>
-        <tr><td>ΔHGB λ=0.5</td><td class="n">8,912</td><td class="n">12.7%</td><td class="n">0.903</td><td>≈0</td></tr>
-        <tr class="hl"><td>集成 0.35 / 0.40 / 0.25（交付）</td><td class="n">8,621</td><td class="n">12.4%</td><td class="n">—</td><td><span class="pill ok">+3.3%</span></td></tr>
+        <tr><td>冷启动模型直接沿用</td><td class="n">15,585</td><td class="n">—</td><td><span class="pill bad">不可用</span></td></tr>
+        <tr><td>持久化（上年同校同省）</td><td class="n">8,914</td><td class="n">8,555</td><td><span class="pill ok">强基线</span></td></tr>
+        <tr><td>ΔRidge(α=10)</td><td class="n">8,864</td><td class="n">8,637</td><td>−0.6%</td></tr>
+        <tr><td>ΔHGB（固定参数）</td><td class="n">8,922</td><td class="n">8,565</td><td>≈0</td></tr>
+        <tr class="hl"><td>集成 0.35 / 0.40 / 0.25（交付）</td><td class="n">8,817</td><td class="n">8,501</td><td><span class="pill ok">−1.1%</span></td></tr>
+        <tr><td>集成（扩张窗口选权重，未采用）</td><td class="n">8,919</td><td class="n">8,666</td><td>不如固定权重</td></tr>
       </tbody>
     </table>
   </div>
 
+  <div class="note">
+    <span class="t">口径变更（v1.1）</span>
+    <p>旧版表 7（ΔRidge / ΔHGB 均为 λ=0.5、集成 8,621 / +3.3%）由训练与验证两侧各自 <code>get_dummies</code>、并用「留一年嵌套」选权重生成：验证子集缺类别时会把另一类别误编码成基线，选权重又用到了预测年份之后的年份。该实现已由 #34 修复，旧数字全部作废。现行实现为训练侧固定 <code>OneHotEncoder</code> + ΔRidge(α=10) + ΔHGB 固定参数 + 固定权重 0.35 / 0.40 / 0.25（<code>src/modeling/rolling.py</code>），口径见 <code>docs/model/cold-start-and-rolling.md</code>。按行合并 MAE 与年度宏平均 MAE 不可互比。</p>
+  </div>
+
   <figure>
     <figcaption>图 1 · warm 阶段分年 MAE：锚点决定一切，集成只在中间年份加分
-      <span>2023 年因缺少漂移训练样本，集成自动退化为纯锚点；2026 年为部分年份（91 行），集成反而比纯锚点差 8.3%。</span>
+      <span>2023 年因缺少漂移训练样本，集成自动退化为纯锚点；2026 年为部分年份（91 行），集成 6,818 反而差于纯锚点 6,648（−2.6%）。</span>
     </figcaption>
     <div id="chart-warm" class="chart" style="height:380px"></div>
   </figure>
 
-  <p>这张图的诚实结论是：warm 阶段的 3.3% 增益<strong>不是均匀的</strong>——2023 打平、2024 与 2025 各赢 1.7% / 1.4%、2026 输 8.3%。合并口径占优，但若某个年份的锚点质量特别高（2026 的 R² 达 0.965），漂移模型就是在削弱锚点。这一点已记入风险，未做进一步调参以免在同一批年份上反复选型。</p>
+  <p>这张图的诚实结论是：warm 阶段的 1.1% 增益<strong>不是均匀的</strong>——2023 打平（8,527 / 8,527）、2024 +2.3%（9,791 / 10,025）、2025 +1.7%（8,867 / 9,021）、2026 −2.6%（6,818 / 6,648）。合并口径占优，但若某个年份的锚点质量特别高（2026 的 R² 达 0.965），漂移模型就是在削弱锚点。这一点已记入风险，未做进一步调参以免在同一批年份上反复选型。</p>
 </section>
 
 <!-- ===================== 6 评测反馈 ===================== -->
@@ -520,9 +525,9 @@ pred = exp( <span class="h">( n_cp · μ_cp + k · μ_c ) / ( n_cp + k )</span> 
       <thead><tr><th>阶段</th><th>模型</th><th class="n">权重</th><th>依据</th></tr></thead>
       <tbody>
         <tr class="hl"><td>首年冷启动</td><td>Shrink k=3（category × province 分级收缩）</td><td class="n">1.00</td><td>嵌套 5 折 15,063 ≈ 单模型 15,065；六项候选均未超越</td></tr>
-        <tr><td rowspan="3">第 2 年起 warm</td><td>Persistence（上年同校同省）</td><td class="n">0.35</td><td rowspan="3">LOYO 8,621 vs 持久化 8,914（+3.3%），权重在原始位次尺度按 MAE 优化</td></tr>
-        <tr><td>Delta Ridge λ=0.5</td><td class="n">0.40</td></tr>
-        <tr><td>Delta HGB λ=0.5</td><td class="n">0.25</td></tr>
+        <tr><td rowspan="3">第 2 年起 warm</td><td>Persistence（上年同校同省）</td><td class="n">0.35</td><td rowspan="3">LOYO 集成 8,817 vs 持久化 8,914（−1.1%）；固定权重按协议锁定，扩张窗口选权重 8,919 未采用</td></tr>
+        <tr><td>Delta Ridge(α=10)</td><td class="n">0.40</td></tr>
+        <tr><td>Delta HGB（固定参数）</td><td class="n">0.25</td></tr>
       </tbody>
     </table>
   </div>
@@ -555,6 +560,7 @@ pred = exp( <span class="h">( n_cp · μ_cp + k · μ_c ) / ( n_cp + k )</span> 
         <tr><td>提交文件 SHA-256</td><td class="n">e068f87e6461…dab04</td></tr>
         <tr><td>冻结留出集 SHA-256</td><td class="n">99e600305674…f69939</td></tr>
         <tr><td>训练数据包</td><td class="n">C-training-PR26-CANDIDATE（train.csv SHA-256 = 7C4E88C8…EF8888；旧包经哈希与逐行包含性核对后已删除）</td></tr>
+        <tr><td>结案归档（#33）</td><td class="n">data/evaluation/final/：val.csv 337 行 / 10 校、submission_2022.csv、score_2022.json；SHA256SUMS.txt 33 项全部校验通过；cold_start.py / rolling.py / school_level_gate.py 的默认输入</td></tr>
         <tr><td>冻结折</td><td class="n">LOYO 34 折，折定义 SHA-256 写入 folds.json</td></tr>
         <tr><td>随机种子 / bootstrap</td><td class="n">seed = 20221217，重抽样 4,000 次</td></tr>
         <tr><td>超参数</td><td class="n">k = 3；warm 集成 0.35 / 0.40 / 0.25</td></tr>
@@ -562,10 +568,10 @@ pred = exp( <span class="h">( n_cp · μ_cp + k · μ_c ) / ( n_cp + k )</span> 
     </table>
   </div>
 
-  <h3>三条必须写明的局限</h3>
+  <h3>四条必须写明的局限</h3>
   <ul>
     <li><strong>训练数据只有一份：C-training-PR26-CANDIDATE。</strong>此前并存的两份包中，旧包 train.csv 与本包 SHA-256 完全相同（7C4E88C8…EF8888），旧包 panel 的 1604 行主键与全部非空值逐行包含于本包（预算 703 → 1604），确认「新 ⊇ 旧」后旧包已删除。01/03/04/05 号实验脚本原本就指向本包；校级门槛脚本原先指向旧包，但它只读 train.csv，改指后结果<strong>逐位不变</strong>（15,079 / 24-34）。</li>
-    <li><strong>本地无法复核测试集分数。</strong>留出 8 校在面板 318 行中标签为 0，13,943 与其所有派生比例均来自评测方，我们只能核对其内部算术一致性（四档加总 = MAE×71、本科误差占比 80.7%）。</li>
+    <li><strong>测试集分数的复核范围。</strong>评测期内留出 8 校在面板 318 行中标签为 0，模型选型在盲测下完成；结案后 #33 已归档完整冻结标签，用 <code>val.csv</code> 与 <code>submission_2022.csv</code> 可在本地复算 2022 年 71 行 MAE = 13,943.45，与评测方一致。归档属于结案后的结果分析，不改变评测期一次性评分的性质。</li>
     <li><strong>旧消融输出中非收缩模型族的 A2 列存在缺陷。</strong>该表中 OLS / Ridge / 树 / kNN 在 A2 的 log-MSE 接近 1.0、有符号偏差约 −18,400，等价于退化成常数预测，与同配置 A1 的 14,600 量级矛盾。因此<strong>特征集结论只采用 A1</strong>；收缩模型的 A2 不受影响（与独立重跑的 15,079 一致）。</li>
     <li><strong>多候选比较未校正。</strong>本轮 4 个新候选 + 1 个参照都在同一批折上评估，任何「最优」都应视为选择结果而非估计量。</li>
   </ul>
@@ -576,16 +582,16 @@ pred = exp( <span class="h">( n_cp · μ_cp + k · μ_c ) / ( n_cp + k )</span> 
     <h2>来源与文件</h2>
     <ol>
       <li id="cite-1">
-        <span class="src-title">交付包 README：SDM371 录取位次预测 · 2022 首年提交包。模型、权重与训练侧验证口径。</span>
-        <span class="src-url">deliverables/sdm371-online-submission/README.md</span>
+        <span class="src-title">现行滚动实现与 warm 口径：α=10、固定权重 0.35 / 0.40 / 0.25、集成 8,817。</span>
+        <span class="src-url">docs/model/cold-start-and-rolling.md</span>
       </li>
       <li id="cite-2">
         <span class="src-title">评测方（B）：SDM371 2022 年首年冷启动评测总结，2026-12-17。MAE 13,943.45、分档明细与两条建议。</span>
         <span class="src-url">用户上传文档</span>
       </li>
       <li id="cite-3">
-        <span class="src-title">泄漏安全的消融输出：cold_results.csv / warm_by_year.csv / warm_pooled.csv / ensemble_weights.json。</span>
-        <span class="src-url">analysis/experiments/outputs/leak_safe/</span>
+        <span class="src-title">泄漏安全的消融输出：cold_results.csv 仍有效；warm_by_year.csv / warm_pooled.csv / ensemble_weights.json 为旧四模型快照，已作废（见目录 README）。</span>
+        <span class="src-url">docs/report/sdm371-model-report/results/leak_safe/</span>
       </li>
       <li id="cite-4">
         <span class="src-title">校级胜率门槛评测脚本与结果：summary_all.json、folds.json、school_table_*.csv。</span>
@@ -594,6 +600,10 @@ pred = exp( <span class="h">( n_cp · μ_cp + k · μ_c ) / ( n_cp + k )</span> 
       <li id="cite-5">
         <span class="src-title">方差分解与误差归因：variance.json（ICC = 0.842）。</span>
         <span class="src-url">analysis/experiments/outputs/variance.json</span>
+      </li>
+      <li id="cite-6">
+        <span class="src-title">评测结案归档（#33）：完整冻结标签与 2022 评分，val.csv / submission_2022.csv / score_2022.json / SHA256SUMS.txt。</span>
+        <span class="src-url">data/evaluation/final/</span>
       </li>
     </ol>
   </div>
