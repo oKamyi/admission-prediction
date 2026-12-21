@@ -14,8 +14,8 @@
 
 用法
 ----
-    python src_modeling_cold_start.py                       # 用默认相对路径
-    python src_modeling_cold_start.py --train <train.csv> [--panel <panel.csv>] [--k 3]
+    python src/modeling/cold_start.py                       # 用默认相对路径（#33 结案归档）
+    python src/modeling/cold_start.py --train <train.csv> [--panel <panel.csv>] [--k 3]
 """
 from __future__ import annotations
 
@@ -26,8 +26,10 @@ from math import comb
 import numpy as np
 import pandas as pd
 
-DEFAULT_TRAIN = os.path.join("data", "real", "train.csv")
-DEFAULT_PANEL = os.path.join("data", "real", "panel_clean_blind.csv")
+# 结案归档（#33）：data/evaluation/final/ 内文件与评测期 C-training-PR26-CANDIDATE 同源。
+# 评测期复现可显式传 --train / --panel 指向私有训练包。
+DEFAULT_TRAIN = os.path.join("data", "evaluation", "final", "train.csv")
+DEFAULT_PANEL = os.path.join("data", "evaluation", "final", "panel_clean_pr26_candidate.csv")
 KEY = ["school_id", "province", "year"]
 K_SHRINK = 3.0
 
@@ -128,7 +130,7 @@ def evaluate(df, pred_cand, pred_base):
 
 def main():
     ap = argparse.ArgumentParser(description="冷启动分级收缩 + 中位数基线 + 留一校评测")
-    ap.add_argument("--train", default=DEFAULT_TRAIN, help="训练集 csv 路径")
+    ap.add_argument("--train", default=DEFAULT_TRAIN, help="训练集 csv 路径（缺省 #33 归档 data/evaluation/final/train.csv）")
     ap.add_argument("--panel", default=None, help="面板 csv 路径（可选，仅用于并入 school_budget）")
     ap.add_argument("--k", type=float, default=K_SHRINK, help="收缩伪样本数 k（默认 3）")
     args = ap.parse_args()

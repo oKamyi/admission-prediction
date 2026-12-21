@@ -26,7 +26,9 @@
 
 用法
 ----
-    python src/modeling/rolling.py --train data/real/train.csv --panel data/real/panel_clean_blind.csv
+    python src/modeling/rolling.py            # 缺省读 #33 归档：train.csv + panel_clean_pr26_candidate.csv
+    python src/modeling/rolling.py --train data/evaluation/final/train.csv \
+        --panel data/evaluation/final/panel_clean_pr26_candidate.csv
     python src/modeling/predict_year.py --year 2026 --out submissions/predictions_2026.csv
 """
 from __future__ import annotations
@@ -40,8 +42,10 @@ from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.linear_model import Ridge
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-DEFAULT_TRAIN = os.path.join("data", "real", "train.csv")
-DEFAULT_PANEL = os.path.join("data", "real", "panel_clean_blind.csv")
+# 结案归档（#33）：与评测期 C-training-PR26-CANDIDATE 同源；panel 只用于并 school_budget。
+# 归档含完整留出标签，仅作复现与结果分析，不得据此重新选型。
+DEFAULT_TRAIN = os.path.join("data", "evaluation", "final", "train.csv")
+DEFAULT_PANEL = os.path.join("data", "evaluation", "final", "panel_clean_pr26_candidate.csv")
 KEY = ["school_id", "province", "year"]
 CAT_COLS = ["category", "province"]
 NUM_FEATURES = ["log_budget", "log_teacher", "log_student", "log_stu_teacher",
@@ -324,8 +328,8 @@ def macro_mae(bt, col=None, weight_map=None, cols=None, fixed_w=None):
 
 def main():
     ap = argparse.ArgumentParser(description="逐年滚动回测：持久化 / ΔRidge / ΔHGB / 集成")
-    ap.add_argument("--train", default=DEFAULT_TRAIN, help="训练集 csv 路径")
-    ap.add_argument("--panel", default=DEFAULT_PANEL, help="面板 csv 路径（提供 school_budget）")
+    ap.add_argument("--train", default=DEFAULT_TRAIN, help="训练集 csv 路径（缺省 #33 归档）")
+    ap.add_argument("--panel", default=DEFAULT_PANEL, help="面板 csv 路径（提供 school_budget；缺省 PR26 候选面板）")
     args = ap.parse_args()
 
     df = load_data(args.train, args.panel)
