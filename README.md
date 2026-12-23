@@ -11,6 +11,14 @@
 - **方法**：Spark 描述统计与相关性分析、PCA 降维；冷启动为对数空间分级收缩（Shrink k=3），第 2 年起为持久化锚点 + `ΔRidge(α=10)` + `ΔHGB` 固定权重 0.35 / 0.40 / 0.25 集成
 - **验证**：8 所完整留出校（318 行）在评测期盲测；2022 年提交 71 行由评测方计分（MAE 13,943.45）；2026-12-19 结案后完整标签与评分已归档到 `data/evaluation/final/`，可本地复算
 
+## 数据看板（可视化面板）
+
+在线直通：**[https://bigdata-sdm.traesite.cn](https://bigdata-sdm.traesite.cn)**　|　本地打开：[`dashboard/index.html`](./dashboard/index.html)
+
+[![高校录取位次预测数据面板预览](./dashboard/preview.png)](https://bigdata-sdm.traesite.cn)
+
+> 页面分「项目总览 / 学校画像 / 训练侧数据 / 数据质量 / 模型预测 / 分析与消融」六个页签，全部数字取自结案归档口径。看板为纯静态站（自带 `assets/plotly.min.js`），无后端依赖：下载仓库后直接双击 `dashboard/index.html`，或在仓库根目录执行 `python -m http.server` 后访问 `http://localhost:8000/dashboard/`。
+
 ## 2. 目录结构
 
 ```
@@ -102,4 +110,5 @@ python -m src.storage.export                    # 7. 导出 CSV / Parquet
 
 1. 小组项目报告（数据集、工具、算法、执行结果与局限说明）
 2. 小组展示（最多 20 分钟，每个人讲自己的部分）
-3. 源代码及相关原始素材
+3. 可视化数据看板（在线：<https://bigdata-sdm.traesite.cn>；源码与预览图见 [`dashboard/`](./dashboard/)）
+4. 源代码及相关原始素材
