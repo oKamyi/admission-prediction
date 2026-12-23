@@ -13,7 +13,7 @@
 
 ## 数据看板（可视化面板）
 
-在线直通：**[https://bigdata-sdm.traesite.cn](https://bigdata-sdm.traesite.cn)**　|　本地打开：[`dashboard/index.html`](./dashboard/index.html)
+在线直通：**[https://bigdata-sdm.traesite.cn](https://bigdata-sdm.traesite.cn)**
 
 [![高校录取位次预测数据面板预览](./dashboard/preview.png)](https://bigdata-sdm.traesite.cn)
 
