@@ -1,0 +1,39 @@
+{
+  "overall": {
+    "n": 1153,
+    "schools": 34,
+    "ridge_mae": 15024.078744876131,
+    "median_baseline_mae": 15831.158282740676,
+    "wins": 24
+  },
+  "by_category": {
+    "211": {
+      "n": 469,
+      "schools": 14,
+      "ridge_mae": 8060.707442765668,
+      "median_baseline_mae": 8092.925373134329,
+      "wins": 8
+    },
+    "985": {
+      "n": 163,
+      "schools": 7,
+      "ridge_mae": 4952.768154337881,
+      "median_baseline_mae": 5999.417177914111,
+      "wins": 7
+    },
+    "双一流": {
+      "n": 84,
+      "schools": 2,
+      "ridge_mae": 13429.934514046308,
+      "median_baseline_mae": 15040.130952380952,
+      "wins": 1
+    },
+    "本科": {
+      "n": 437,
+      "schools": 11,
+      "ridge_mae": 26560.355363496834,
+      "median_baseline_mae": 27955.303203661326,
+      "wins": 8
+    }
+  }
+}

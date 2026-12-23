@@ -27,14 +27,15 @@ from math import comb
 import numpy as np
 import pandas as pd
 
-_DEFAULT_TRAIN = os.path.join("data", "real", "train.csv")
+# 结案归档（#33）；归档含完整留出标签，仅作复现与结果分析，不得据此重新选型。
+_DEFAULT_TRAIN = os.path.join("data", "evaluation", "final", "train.csv")
 _DEFAULT_OUT = os.path.join("outputs", "school_gate")
 
 
 def _parse_args(argv=None):
     ap = argparse.ArgumentParser(description="校级门槛：冷启动候选 vs 中位数基线（留一校折）")
     ap.add_argument("--train", default=_DEFAULT_TRAIN,
-                    help="训练集 csv，需含 school_id/province/year/category/min_rank；缺省 data/real/train.csv")
+                    help="训练集 csv，需含 school_id/province/year/category/min_rank；缺省 #33 归档 data/evaluation/final/train.csv")
     ap.add_argument("--out", default=_DEFAULT_OUT, help="结果输出目录，缺省 outputs/school_gate")
     return ap.parse_args(argv)
 SEED = 20221217

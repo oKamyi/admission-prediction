@@ -10,16 +10,19 @@ KEY = ["school_id", "province", "year"]
 EXTERNAL = {"S001", "S049", "S050"}
 MASKED = ["min_rank", "min_score", "avg_rank", "avg_score"]
 INPUTS = KEY + ["category", "teacher_count", "student_count", "school_budget"]
+SEED = 20261210
+N_FOLDS = 5
+VAL_SCHOOLS = 10
 
 
 def assign(schools, splitter):
     # Keep the PR #22 stratum allocation and systematic selection unchanged.
-    val, _ = splitter._assign_val(schools, 10)
+    val, _ = splitter._assign_val(schools, VAL_SCHOOLS)
     train = schools.loc[~schools.school_id.isin(val)].copy()
-    if len(val) != 10 or len(train) != 34:
+    if len(val) != VAL_SCHOOLS or len(train) != 34:
         raise ValueError("Unexpected school allocation")
-    folds = splitter._cv_folds(train, n_folds=5, seed=20261210)
-    if set(folds) != set(train.school_id) or set(folds.values()) != set(range(5)):
+    folds = splitter._cv_folds(train, n_folds=N_FOLDS, seed=SEED)
+    if set(folds) != set(train.school_id) or set(folds.values()) != set(range(N_FOLDS)):
         raise ValueError("Incomplete grouped cross-validation folds")
     return val, folds
 
@@ -62,6 +65,7 @@ def freeze(panel, features, splitter, output, rehearsal=False):
     private.mkdir()
     handoff.mkdir()
     manifest = {"rehearsal": rehearsal, "fold_version": fold_version,
+                "seed": SEED, "n_folds": N_FOLDS, "val_schools": VAL_SCHOOLS,
                 "panel_cross_check": {"stale": False, "rows": len(panel)},
                 "splits": {}, "split_fingerprints": {}, "sha256": {}}
     for name, frame in tables.items():
@@ -97,7 +101,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--panel", type=Path, default=Path("data/processed/panel_clean.csv"))
-    parser.add_argument("--features", type=Path, default=Path("src/analysis/results"))
+    parser.add_argument("--features", type=Path, default=Path("../B-private/features"))
     parser.add_argument("--rehearsal", action="store_true")
     args = parser.parse_args()
     source = pd.read_csv(args.panel)

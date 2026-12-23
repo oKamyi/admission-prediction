@@ -1,0 +1,6 @@
+field,method,masked_units,mae,max_abs_error
+candidates_summer,linear,4,11665.7500,22200.0000
+candidates_total,linear,5,13903.4000,35667.0000
+min_score,linear,69,1.6232,13.0000
+school_budget,mean,20,10.9875,28.8300
+school_budget,median,20,11.9510,31.6500

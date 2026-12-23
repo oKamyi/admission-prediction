@@ -25,7 +25,7 @@
     series: [
       { name: '持久化（上年锚点）', type: 'line', data: [8527, 10025, 9021, 6648], symbolSize: 7, lineStyle: { width: 2 },
         label: { show: true, position: 'top', fontSize: 11, color: ink, formatter: function (p) { return p.value.toLocaleString(); } } },
-      { name: '集成 0.35/0.40/0.25', type: 'line', data: [8527, 9858, 8897, 7200], symbolSize: 7, lineStyle: { width: 2, type: 'solid' } },
+      { name: '集成 0.35/0.40/0.25', type: 'line', data: [8527, 9791, 8867, 6818], symbolSize: 7, lineStyle: { width: 2, type: 'solid' } },
       { name: '冷启动模型单独用', type: 'line', data: [14598, 15554, 15080, 19751], symbolSize: 6, lineStyle: { width: 1.5, type: 'dashed' } }
     ]
   });
