@@ -936,7 +936,7 @@ function renderSchool() {
 
   let html = '<table class="data-table"><thead><tr><th>年份</th><th>省份</th><th>最低位次</th><th>最低分</th><th>招生计划</th><th>计划来源</th></tr></thead><tbody>';
   rows.slice().sort((a,b) => a.year - b.year || a.province.localeCompare(b.province, 'zh')).forEach(r => {
-    html += '<tr><td>' + r.year + '</td><td>' + r.province + '</td><td>' + (r.min_rank == null ? '—' : r.min_rank.toLocaleString()) + '</td><td>' + (r.min_score == null ? '—' : r.min_score) + '</td><td>' + (r.plan_count == null ? '—' : r.plan_count.toLocaleString()) + '</td><td>' + (r.plan_count_imputed ? '兜底 / 填补' : '真实值') + '</td></tr>';
+    html += '<tr><td>' + r.year + '</td><td>' + r.province + '</td><td>' + (r.min_rank == null ? '—' : r.min_rank.toLocaleString()) + '</td><td>' + (r.min_score == null ? '—' : r.min_score) + '</td><td>' + (r.plan_count == null ? '—' : r.plan_count.toLocaleString()) + '</td><td>' + (r.plan_count_imputed ? '无真值（缺失）' : '官方真值') + '</td></tr>';
   });
   html += '</tbody></table>';
   document.getElementById('schoolTable').innerHTML = html;
