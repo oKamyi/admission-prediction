@@ -15,7 +15,8 @@ body { margin:0; background: radial-gradient(1100px 600px at 10% -10%, rgba(242,
 .hero:after { content:""; position:absolute; right:-80px; top:-120px; width:340px; height:340px; background:radial-gradient(circle, rgba(242,181,68,.28), transparent 65%); }
 .status { display:flex; align-items:center; gap:9px; color:var(--brand); font-size:11px; letter-spacing:.14em; text-transform:uppercase; }
 .dot { width:8px; height:8px; border-radius:50%; background:#4ade80; box-shadow:0 0 0 4px rgba(74,222,128,.12); }
-h1 { font-size:34px; line-height:1.15; margin:14px 0 10px; letter-spacing:-.03em; }
+h1 { font-family:"华文行楷","STXingkai","KaiTi","楷体",serif; font-size:clamp(18px, 4.2vw, 50px); line-height:1.15; margin:14px 0 10px; letter-spacing:.02em; white-space:nowrap; }
+.hero h1 .brand { color:var(--brand); }
 .hero p { color:#b7c0d0; margin:0; max-width:900px; line-height:1.75; font-size:14px; }
 .tags { margin-top:16px; }
 .tag { display:inline-block; margin:0 8px 8px 0; padding:5px 11px; border-radius:999px; border:1px solid rgba(242,181,68,.35); background:rgba(242,181,68,.10); color:#f6d69a; font-size:12px; }
@@ -47,18 +48,18 @@ select { background:var(--panel2); color:var(--ink); border:1px solid var(--line
 .glossary dl { margin:8px 0 0; }
 .glossary dt { color:var(--ink); font-weight:600; margin-top:8px; font-size:12px; }
 .glossary dd { color:var(--muted); margin:4px 0 0; line-height:1.7; font-size:12px; }
-@media (max-width:1000px) { .kpis { grid-template-columns:repeat(2,1fr); } .grid2,.grid3 { grid-template-columns:1fr; } h1 { font-size:28px; } }
+@media (max-width:1000px) { .kpis { grid-template-columns:repeat(2,1fr); } .grid2,.grid3 { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <section class="hero">
     <div class="status"><span class="dot"></span> Static dashboard · 2021–2026</div>
-    <h1>高校录取位次预测<br>数据面板</h1>
+    <h1><span class="brand">高校录取位次预测</span> 数据面板</h1>
     <p>数据采集（Kafka）→ 清洗预处理 → 存储（MongoDB）→ Spark 分析与 PCA → 机器学习预测 → 可视化复盘。训练侧与预测侧分开呈现，避免口径混用。</p>
     <div class="tags">
       <span class="tag">1,604 条面板</span><span class="tag">47 所院校</span><span class="tag">10 个省份</span>
-      <span class="tag">首年冷启动 + 逐年滚动</span><span class="tag">深色面板 · 琥珀强调</span>
+      <span class="tag">首年冷启动 + 逐年滚动</span>
     </div>
   </section>
 
