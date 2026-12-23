@@ -15,11 +15,16 @@ body { margin:0; background: radial-gradient(1100px 600px at 10% -10%, rgba(242,
 .hero:after { content:""; position:absolute; right:-80px; top:-120px; width:340px; height:340px; background:radial-gradient(circle, rgba(242,181,68,.28), transparent 65%); }
 .status { display:flex; align-items:center; gap:9px; color:var(--brand); font-size:11px; letter-spacing:.14em; text-transform:uppercase; }
 .dot { width:8px; height:8px; border-radius:50%; background:#4ade80; box-shadow:0 0 0 4px rgba(74,222,128,.12); }
-h1 { font-family:"华文行楷","STXingkai","KaiTi","楷体",serif; font-size:clamp(18px, 4.2vw, 50px); line-height:1.15; margin:14px 0 10px; letter-spacing:.02em; white-space:nowrap; }
+h1 { font-family:"华文行楷","STXingkai","KaiTi","楷体",serif; font-size:clamp(18px, 5.6vw, 72px); line-height:1.15; margin:14px 0 10px; letter-spacing:.02em; white-space:nowrap; }
 .hero h1 .brand { color:var(--brand); }
 .hero p { color:#b7c0d0; margin:0; max-width:900px; line-height:1.75; font-size:14px; }
 .tags { margin-top:16px; }
 .tag { display:inline-block; margin:0 8px 8px 0; padding:5px 11px; border-radius:999px; border:1px solid rgba(242,181,68,.35); background:rgba(242,181,68,.10); color:#f6d69a; font-size:12px; }
+.team { margin-top:16px; padding-top:13px; border-top:1px solid rgba(255,255,255,.08); display:grid; gap:6px; }
+.team-label { color:var(--muted); font-size:11px; letter-spacing:.12em; margin-bottom:2px; }
+.team-row { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 14px; font-size:13px; line-height:1.7; }
+.team-name { color:var(--brand); font-weight:700; min-width:68px; letter-spacing:.08em; }
+.team-role { color:#c3cbda; }
 .kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:20px; }
 .kpi { background:linear-gradient(180deg,#141924 0%,#10141c 100%); border:1px solid var(--line); border-radius:18px; padding:16px 18px; }
 .kpi .label { color:var(--muted); font-size:11px; letter-spacing:.10em; text-transform:uppercase; }
@@ -60,6 +65,12 @@ select { background:var(--panel2); color:var(--ink); border:1px solid var(--line
     <div class="tags">
       <span class="tag">1,604 条面板</span><span class="tag">47 所院校</span><span class="tag">10 个省份</span>
       <span class="tag">首年冷启动 + 逐年滚动</span>
+    </div>
+    <div class="team">
+      <div class="team-label">小组分工</div>
+      <div class="team-row"><span class="team-name">梁锦儿</span><span class="team-role">数据采集与预处理、存储与仓库维护</span></div>
+      <div class="team-row"><span class="team-name">孙清扬</span><span class="team-role">Spark 分析、冻结划分与独立评测复核</span></div>
+      <div class="team-row"><span class="team-name">胡馨澜</span><span class="team-role">冷启动与滚动建模、可视化与报告统稿</span></div>
     </div>
   </section>
 
