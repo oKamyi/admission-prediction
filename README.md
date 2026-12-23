@@ -1,7 +1,7 @@
 # 基于多校面板数据的高校录取位次预测与影响因素分析
 
 > SDM371 Big Data Final Group Project · 三人小组协作
-> 链路：**数据采集（Kafka）→ 预处理 → 存储（MongoDB）→ Spark 分析 / PCA 降维 → 机器学习预测 → Streamlit 交互式可视化**
+> 链路：**数据采集（Kafka）→ 预处理 → 存储（MongoDB）→ Spark 分析 / PCA 降维 → 机器学习预测 → 静态 HTML 交互式数据看板**
 
 ## 1. 项目目标
 
@@ -17,12 +17,15 @@
 admission-prediction/
 ├── data/
 │   ├── raw/                 # 原始采集数据（A）
-│   └── processed/           # 清洗后面板表 CSV / Parquet，供 B、C 读取（A）
+│   ├── processed/           # 清洗后面板表 CSV / Parquet，供 B、C 读取（A）
+│   ├── real/                # 真实录取台账、招生计划映射与校别特征（A）
+│   └── evaluation/          # 结案后冻结划分、完整标签与评分归档（A/B）
 ├── src/
 │   ├── collection/          # Kafka 采集、清洗与预处理脚本（A）
 │   ├── storage/             # 数据库连接、入库脚本与增删改查演示（A）
 │   ├── analysis/            # Spark 统计、相关性、PCA 代码与图表（B）
-│   └── modeling/            # 模型训练、评估、特征重要性、Streamlit 平台（C）
+│   └── modeling/            # 模型训练、评估、特征重要性与冷启动 / 滚动预测脚本（C）
+├── dashboard/               # 静态 HTML 交互式数据看板（C）
 ├── docs/
 │   ├── project-plan.md       # 课程要求与小组方案、分工、仓库约定（合并存档）
 │   ├── data-dictionary.md   # 字段含义、来源、口径与缺失填补说明（A）
@@ -86,7 +89,7 @@ python -m src.storage.export                    # 7. 导出 CSV / Parquet
 | --- | --- | --- |
 | `oKamyi`（A） | 数据工程师 | Kafka 采集与分发、清洗预处理、MongoDB 入库与增删改查、数据字典、仓库归口维护 |
 | `bluestar0311`（B） | 分析工程师 | Spark 统计与相关性、PCA 降维、入模特征清单、模型独立验证 |
-| `xinlanzi`（C） | 建模与平台工程师 | 模型训练调参与评估、特征重要性、Streamlit 交互平台、全流程联调、报告 / PPT 统稿 |
+| `xinlanzi`（C） | 建模与平台工程师 | 模型训练调参与评估、特征重要性、静态数据看板（`dashboard/`）、全流程联调、报告 / PPT 统稿 |
 
 ## 5. 分支与提交约定
 
