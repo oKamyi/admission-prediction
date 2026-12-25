@@ -3,7 +3,7 @@
 # 在 Ubuntu 虚拟机内执行：bash deploy/start-mongo.sh
 set -e
 
-BIGDATA_DIR="${BIGDATA_DIR:-/home/hadoop/bigdata}"
+BIGDATA_DIR="${BIGDATA_DIR:-$HOME/bigdata}"
 MONGOD="$BIGDATA_DIR/mongodb/bin/mongod"
 DATA_DIR="$BIGDATA_DIR/mongodb/data"
 LOG_DIR="$BIGDATA_DIR/mongodb/log"

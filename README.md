@@ -46,13 +46,62 @@ admission-prediction/
 
 ## 3. 环境与快速开始
 
-### 3.1 环境部署位置（重要）
+### 3.1 安装环境（Python 3.12）
+
+```bash
+# 1. 确认 Python 版本：建议 3.12（Ubuntu 24.04 自带），3.10–3.12 均可
+python --version
+
+# 2. 在仓库根目录创建虚拟环境
+python -m venv .venv
+
+# 3. 激活（Windows PowerShell 用 .venv\Scripts\Activate.ps1）
+source .venv/bin/activate
+
+# 4. 安装依赖，版本统一以 requirements.txt 为准
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+> 模型复现与看板只需 `pandas` / `numpy` / `scikit-learn` / `matplotlib`；`pyspark`（Spark 分析，需 JDK 17）、`kafka-python-ng` / `pymongo`（采集入库）按需安装。
+
+### 3.2 快速复现（不需要虚拟机链路）
+
+仓库已提交 #33 结案归档，克隆后按 3.1 装好依赖即可直接运行，不需要 Kafka / MongoDB / Spark：
+
+```bash
+python src/modeling/cold_start.py                 # 冷启动：34 校 1,153 行留一校（LOYO）评测
+python src/modeling/rolling.py                    # 滚动：2023–2026 扩张窗口回测
+python -m unittest src.modeling.test_rolling      # 滚动 / 预测入口回归测试
+```
+
+预期输出（与报告 v1.1 口径一致）：
+
+| 脚本 | 关键结果 |
+| --- | --- |
+| `cold_start.py` | shrink_k3 合并 MAE 15,079，中位数基线 15,831，增益 +4.75%；逐校 24 胜 / 10 负，二项检验 p=0.0122 |
+| `rolling.py` | 集成（固定权重 0.35 / 0.40 / 0.25）合并 MAE 8,817；扩张窗口选权重 8,919 |
+| 2022 评分 | 8 校 71 行 MAE 13,943.45，见 `data/evaluation/final/score_2022.json` 与 `submission_2022.csv` |
+
+看板为纯静态页：直接双击 `dashboard/index.html`，或在仓库根目录执行 `python -m http.server 8000` 后访问 <http://localhost:8000/dashboard/>；在线版 <https://bigdata-sdm.traesite.cn>。
+
+**新旧数据版本的区别**
+
+| 版本 | 路径 | 说明与用途 |
+| --- | --- | --- |
+| 现行：结案归档（#33） | `data/evaluation/final/train.csv`（1,153 行 / 34 校）、`val.csv`（337 行 / 10 校）、`panel_clean_pr26_candidate.csv`（1,604 行，预算 47/47 校全覆盖） | **训练、回测与复现统一使用**；含完整留出标签，仅用于结案后复现与结果分析，不得据此重新选型 |
+| 旧口径（2026-12-15 前） | `data/processed/panel_clean.csv`、`data/evaluation/final/panel_clean_frozen.csv` | 预算仅 703 行 / 23 校，**仅作历史复现**，不得用于训练或回测 |
+| 旧内部面板分析产物 | `data/evaluation/final/analysis/`（`features_train.csv` 等） | 基于旧 44 校 1,490 行内部面板（预算 589/1,490），不代表 PR26 候选面板，不可直接作为冻结训练集 |
+
+> `cold_start.py` / `rolling.py` 的默认路径已指向现行归档，无需传参即可复现上表数字；如需改用评测期私有训练包，用 `--train` / `--panel` 覆盖。
+
+### 3.3 环境部署位置（重要）
 
 - 重型服务（Hadoop、Spark）部署在 **Windows 台式机**；Kafka、MongoDB 与 Python 消费清洗脚本运行在 **Ubuntu 24.04.5 虚拟机（VirtualBox，NAT）**，均为家目录 `~/bigdata` 二进制部署，不占用 `/opt`。
 - 仓库代码可在 Mac / Windows 上编辑；**采集—清洗—入库—导出链路需在虚拟机内运行**，不在 Mac 上部署 Kafka / MongoDB / Spark。
 - 虚拟机内使用项目虚拟环境 `~/admission-prediction/.venv`，所有 Python 脚本先激活该环境再运行。
 
-### 3.2 启动服务（VM 仓库根目录）
+### 3.4 启动服务（VM 仓库根目录）
 
 ```bash
 bash deploy/start-kafka.sh     # Kafka 3.7.1（KRaft，堆 512M）
@@ -60,7 +109,7 @@ bash deploy/start-mongo.sh     # MongoDB 7.0.14（缓存 0.5G）
 bash deploy/stop-all.sh        # 停止全部
 ```
 
-### 3.3 A 模块链路复现（VM 内，`.venv` 已激活）
+### 3.5 A 模块链路复现（VM 内，`.venv` 已激活）
 
 ```bash
 cd ~/admission-prediction
@@ -84,7 +133,7 @@ python -m src.storage.export                    # 7. 导出 CSV / Parquet
 > 完整部署说明见 [`deploy/README.md`](./deploy/README.md)；链路统计与下游对接见 [`docs/handoff-a-to-bc.md`](./docs/handoff-a-to-bc.md)。 B 的特征表、建模接口和复核输入见 [`docs/handoff-b-to-c.md`](./docs/handoff-b-to-c.md)。
 > 现行建模复现不依赖 VM 链路：`python src/modeling/cold_start.py`、`python src/modeling/rolling.py` 默认读 `data/evaluation/final/`（#33 结案归档），详见 [`docs/model/cold-start-and-rolling.md`](./docs/model/cold-start-and-rolling.md)。
 
-### 3.4 服务连接约定（VM 单机）
+### 3.6 服务连接约定（VM 单机）
 
 | 服务 | 地址 | 主题 / 库 / 集合 |
 | --- | --- | --- |

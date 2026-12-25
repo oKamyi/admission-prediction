@@ -3,7 +3,7 @@
 # 在 Ubuntu 虚拟机内执行：bash deploy/stop-all.sh
 set -e
 
-BIGDATA_DIR="${BIGDATA_DIR:-/home/hadoop/bigdata}"
+BIGDATA_DIR="${BIGDATA_DIR:-$HOME/bigdata}"
 
 echo "[stop-all] 停止 MongoDB ..."
 "$BIGDATA_DIR/mongodb/bin/mongod" --dbpath "$BIGDATA_DIR/mongodb/data" --shutdown || true

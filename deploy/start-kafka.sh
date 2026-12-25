@@ -3,7 +3,7 @@
 # 在 Ubuntu 虚拟机内执行：bash deploy/start-kafka.sh
 set -e
 
-BIGDATA_DIR="${BIGDATA_DIR:-/home/hadoop/bigdata}"
+BIGDATA_DIR="${BIGDATA_DIR:-$HOME/bigdata}"
 export KAFKA_HEAP_OPTS="-Xmx512M -Xms256M"
 
 cd "$BIGDATA_DIR/kafka"

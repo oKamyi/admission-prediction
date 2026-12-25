@@ -32,7 +32,7 @@ bash deploy/start-mongo.sh     # 启动 MongoDB（缓存 0.5G）
 bash deploy/stop-all.sh        # 停止全部
 ```
 
-> 若安装目录不在 `/home/hadoop/bigdata`，用环境变量覆盖：
+> 若安装目录不在 `~/bigdata`，用环境变量覆盖：
 > `BIGDATA_DIR=/your/path bash deploy/start-kafka.sh`
 
 ## A 模块运行步骤（VM 仓库根目录，`.venv` 激活后）
