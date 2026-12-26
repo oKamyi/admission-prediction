@@ -3,9 +3,10 @@
 
 口径（与 experiments/05 run_warm / 04 online 一致）
 --------------------------------
-* 锚点（三级回退）：上年同校同省真实位次 -> 同校最近值 -> 同类别同省份中位数
+* 锚点（三级回退）：上年同校同省真实位次 -> 同校最近年份中位数 -> 同类别同省份中位数
   （再退类别中位数、全局中位数）。锚点级别为 school_province / school 的行才算「热启动」，
-  只有这些行进入滚动回测；冷启动行交给 src/modeling/cold_start.py。
+  只有这些行进入滚动回测；其中 school 级为同校跨省回退，取值与输入行序无关。
+  冷启动行交给 src/modeling/cold_start.py。
 * 漂移目标：y_delta = log(当年位次) - log(上年位次)，即对数漂移；样本为同一 (校, 省)
   相邻年份（间隔 > 2 年不构成样本）的历史行。
 * 特征：log 预算 / log 教师 / log 学生 / log 生师比 / log 生均预算 / log 锚点
@@ -117,10 +118,16 @@ def load_data(train_path=DEFAULT_TRAIN, panel_path=DEFAULT_PANEL):
 
 
 def anchor_tables(tr):
-    """锚点表：上年同校同省 / 同校最近值 / 类别×省份中位数 / 类别中位数 / 全局中位数。"""
-    srt = tr.sort_values("year")
+    """锚点表：上年同校同省 / 同校最近年份中位数 / 类别×省份中位数 / 类别中位数 / 全局中位数。
+
+    同校回退取该校最近年份全部省份位次的中位数，避免「同校同年多省份取哪一条」随输入
+    行序变化；排序键显式写全，保证同一份数据任意行序得到相同锚点。
+    """
+    srt = tr.sort_values(["school_id", "province", "year"])
     last_sp = srt.groupby(["school_id", "province"])["min_rank"].last().to_dict()
-    last_s = srt.groupby("school_id")["min_rank"].last().to_dict()
+    latest_year = tr.groupby("school_id")["year"].transform("max")
+    latest = tr[tr["year"] == latest_year]
+    last_s = latest.groupby("school_id")["min_rank"].median().to_dict()
     med_cp = tr.groupby(["category", "province"])["min_rank"].median().to_dict()
     med_c = tr.groupby(["category"])["min_rank"].median().to_dict()
     med_g = float(tr["min_rank"].median())

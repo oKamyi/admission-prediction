@@ -256,7 +256,7 @@ pred = exp( <span class="h">( n_cp · μ_cp + k · μ_c ) / ( n_cp + k )</span> 
         <tr><td>特征</td><td>category × province</td><td>锚点 + log 预算 / log 教师数 / log 学生数 / log 生师比 / log 生均预算 / log 上年位次</td></tr>
         <tr><td>模型</td><td>Shrink k=3，单模型，权重 1.00</td><td>0.35 × 锚点 + 0.40 × ΔRidge(α=10) + 0.25 × ΔHGB</td></tr>
         <tr><td>预测目标</td><td>位次的<strong>水平</strong></td><td>相对锚点的<strong>对数漂移</strong>（exp(0.5·Δ) 阻尼）</td></tr>
-        <tr><td>权重依据</td><td>嵌套 5 折 15,063 ≈ 单模型 15,065，故不集成</td><td>LOYO 集成 8,817 vs 持久化 8,914（−1.1%）；固定权重按协议锁定，扩张窗口选权重 8,919 未采用</td></tr>
+        <tr><td>权重依据</td><td>嵌套 5 折 15,063 ≈ 单模型 15,065，故不集成</td><td>LOYO 集成 8,739 vs 持久化 8,837（−1.1%）；固定权重按协议锁定，扩张窗口选权重 8,803 未采用</td></tr>
         <tr><td>缺失兜底</td><td>格子缺失 → 回落到类别均值</td><td>锚点缺失 → 同校中位数 → 类别×省份中位数 → 回落冷启动</td></tr>
         <tr><td>主要风险</td><td>同格同值，无法区分学校</td><td>锚点本身有误时误差被继承；2026 年出现反向</td></tr>
       </tbody>
@@ -265,7 +265,7 @@ pred = exp( <span class="h">( n_cp · μ_cp + k · μ_c ) / ( n_cp + k )</span> 
 
   <h3>为什么特征集要反过来</h3>
   <p>关键在于<strong>协变量解释的是「水平」还是「变化」</strong>。冷启动时预测目标就是水平，而水平的 84% 由学校身份决定，规模、预算只能部分代理它；一旦代理不准，就是把噪声当信号。warm 阶段锚点已经承担了学校水平，协变量只需解释「相对去年的漂移」，这时规模与预算提供的是真实增量——同一批特征，作用点不同，结论就相反。</p>
-  <p>一个可检验的证据：warm 阶段把冷启动模型单独拿来用（Cold only），2023–2026 的 MAE 是 14,598 / 15,554 / 15,080 / 19,751；而持久化锚点是 8,527 / 10,025 / 9,021 / 6,648。<strong>有锚点之后，最大的信息量来自锚点本身，而不是任何协变量。</strong></p>
+  <p>一个可检验的证据：warm 阶段把冷启动模型单独拿来用（Cold only），2023–2026 的 MAE 是 14,598 / 15,554 / 15,080 / 19,751；而持久化锚点是 8,244 / 10,047 / 9,021 / 6,648。<strong>有锚点之后，最大的信息量来自锚点本身，而不是任何协变量。</strong></p>
 </section>
 
 <!-- ===================== 4 验证口径 ===================== -->
@@ -347,11 +347,11 @@ pred = exp( <span class="h">( n_cp · μ_cp + k · μ_c ) / ( n_cp + k )</span> 
       <thead><tr><th>方案</th><th class="n">按行合并 MAE</th><th class="n">年度宏平均 MAE</th><th>判定</th></tr></thead>
       <tbody>
         <tr><td>冷启动模型直接沿用</td><td class="n">15,585</td><td class="n">—</td><td><span class="pill bad">不可用</span></td></tr>
-        <tr><td>持久化（上年同校同省）</td><td class="n">8,914</td><td class="n">8,555</td><td><span class="pill ok">强基线</span></td></tr>
-        <tr><td>ΔRidge(α=10)</td><td class="n">8,864</td><td class="n">8,637</td><td>−0.6%</td></tr>
-        <tr><td>ΔHGB（固定参数）</td><td class="n">8,922</td><td class="n">8,565</td><td>≈0</td></tr>
-        <tr class="hl"><td>集成 0.35 / 0.40 / 0.25（交付）</td><td class="n">8,817</td><td class="n">8,501</td><td><span class="pill ok">−1.1%</span></td></tr>
-        <tr><td>集成（扩张窗口选权重，未采用）</td><td class="n">8,919</td><td class="n">8,666</td><td>不如固定权重</td></tr>
+        <tr><td>持久化（上年同校同省）</td><td class="n">8,837</td><td class="n">8,490</td><td><span class="pill ok">强基线</span></td></tr>
+        <tr><td>ΔRidge(α=10)</td><td class="n">8,786</td><td class="n">8,571</td><td>−0.6%</td></tr>
+        <tr><td>ΔHGB（固定参数）</td><td class="n">8,844</td><td class="n">8,499</td><td>≈0</td></tr>
+        <tr class="hl"><td>集成 0.35 / 0.40 / 0.25（交付）</td><td class="n">8,739</td><td class="n">8,435</td><td><span class="pill ok">−1.1%</span></td></tr>
+        <tr><td>集成（扩张窗口选权重，未采用）</td><td class="n">8,803</td><td class="n">8,569</td><td>不如固定权重</td></tr>
       </tbody>
     </table>
   </div>
@@ -368,7 +368,7 @@ pred = exp( <span class="h">( n_cp · μ_cp + k · μ_c ) / ( n_cp + k )</span> 
     <div id="chart-warm" class="chart" style="height:380px"></div>
   </figure>
 
-  <p>这张图的诚实结论是：warm 阶段的 1.1% 增益<strong>不是均匀的</strong>——2023 打平（8,527 / 8,527）、2024 +2.3%（9,791 / 10,025）、2025 +1.7%（8,867 / 9,021）、2026 −2.6%（6,818 / 6,648）。合并口径占优，但若某个年份的锚点质量特别高（2026 的 R² 达 0.965），漂移模型就是在削弱锚点。这一点已记入风险，未做进一步调参以免在同一批年份上反复选型。</p>
+  <p>这张图的诚实结论是：warm 阶段的 1.1% 增益<strong>不是均匀的</strong>——2023 打平（8,244 / 8,244）、2024 +2.3%（9,812 / 10,047）、2025 +1.7%（8,867 / 9,021）、2026 −2.6%（6,818 / 6,648）。合并口径占优，但若某个年份的锚点质量特别高（2026 的 R² 达 0.965），漂移模型就是在削弱锚点。这一点已记入风险，未做进一步调参以免在同一批年份上反复选型。</p>
 </section>
 
 <!-- ===================== 6 评测反馈 ===================== -->
@@ -526,7 +526,7 @@ pred = exp( <span class="h">( n_cp · μ_cp + k · μ_c ) / ( n_cp + k )</span> 
       <thead><tr><th>阶段</th><th>模型</th><th class="n">权重</th><th>依据</th></tr></thead>
       <tbody>
         <tr class="hl"><td>首年冷启动</td><td>Shrink k=3（category × province 分级收缩）</td><td class="n">1.00</td><td>嵌套 5 折 15,063 ≈ 单模型 15,065；六项候选均未超越</td></tr>
-        <tr><td rowspan="3">第 2 年起 warm</td><td>Persistence（上年同校同省）</td><td class="n">0.35</td><td rowspan="3">LOYO 集成 8,817 vs 持久化 8,914（−1.1%）；固定权重按协议锁定，扩张窗口选权重 8,919 未采用</td></tr>
+        <tr><td rowspan="3">第 2 年起 warm</td><td>Persistence（上年同校同省）</td><td class="n">0.35</td><td rowspan="3">LOYO 集成 8,739 vs 持久化 8,837（−1.1%）；固定权重按协议锁定，扩张窗口选权重 8,803 未采用</td></tr>
         <tr><td>Delta Ridge(α=10)</td><td class="n">0.40</td></tr>
         <tr><td>Delta HGB（固定参数）</td><td class="n">0.25</td></tr>
       </tbody>
@@ -583,7 +583,7 @@ pred = exp( <span class="h">( n_cp · μ_cp + k · μ_c ) / ( n_cp + k )</span> 
     <h2>来源与文件</h2>
     <ol>
       <li id="cite-1">
-        <span class="src-title">现行滚动实现与 warm 口径：α=10、固定权重 0.35 / 0.40 / 0.25、集成 8,817。</span>
+        <span class="src-title">现行滚动实现与 warm 口径：α=10、固定权重 0.35 / 0.40 / 0.25、集成 8,739。</span>
         <span class="src-url">docs/model/cold-start-and-rolling.md</span>
       </li>
       <li id="cite-2">
