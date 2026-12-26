@@ -80,7 +80,7 @@ python -m unittest src.modeling.test_rolling      # 滚动 / 预测入口回归�
 | 脚本 | 关键结果 |
 | --- | --- |
 | `cold_start.py` | shrink_k3 合并 MAE 15,079，中位数基线 15,831，增益 +4.75%；逐校 24 胜 / 10 负，二项检验 p=0.0122 |
-| `rolling.py` | 集成（固定权重 0.35 / 0.40 / 0.25）合并 MAE 8,817；扩张窗口选权重 8,919 |
+| `rolling.py` | 集成（固定权重 0.35 / 0.40 / 0.25）合并 MAE 8,739；扩张窗口选权重 8,803 |
 | 2022 评分 | 8 校 71 行 MAE 13,943.45，见 `data/evaluation/final/score_2022.json` 与 `submission_2022.csv` |
 
 看板为纯静态页：直接双击 `dashboard/index.html`，或在仓库根目录执行 `python -m http.server 8000` 后访问 <http://localhost:8000/dashboard/>；在线版 <https://bigdata-sdm.traesite.cn>。
